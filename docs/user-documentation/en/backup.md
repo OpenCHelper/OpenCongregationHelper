@@ -144,8 +144,9 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
         php artisan up
         ```
 
-    - **without shell access**, the Artisan endpoint is unavailable in maintenance mode: first delete the
-      `storage/framework/down` file through FTP, then run `och:post-deploy` and `och:doctor` right away with
-      `scripts/remote_artisan.sh` (see [Updating](setup#updating)).
+    - **without shell access**, the Artisan endpoint is unavailable in maintenance mode: first delete through FTP the
+      `bootstrap/cache/config.php` file, if it exists (the cached settings, which would be used instead of the `.env`
+      file just put back), and then the `storage/framework/down` file; then run `och:post-deploy` and `och:doctor`
+      right away with `scripts/remote_artisan.sh` (see [Updating](setup#updating)).
 
 Everything that was entered in the application after the backup is lost.
