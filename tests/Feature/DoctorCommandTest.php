@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\InstallationCheckStatus;
 use App\Models\User;
 use App\Support\HttpsCertificate;
 use App\Support\InstallationChecks;
@@ -173,6 +174,18 @@ test('in production, the placeholder sender is reported', function () {
         ->doesntExpectOutputToContain('set MAIL_FROM_ADDRESS')
         ->doesntExpectOutputToContain('mailer sends no email')
         ->assertSuccessful();
+});
+
+test('in production, the log mailer and the placeholder sender are reported together', function () {
+    $this->artisan('och:install', ['--no-interaction' => true])->assertSuccessful();
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['app.debug' => false, 'mail.default' => 'log', 'mail.from.address' => InstallationChecks::PLACEHOLDER_SENDER]);
+
+    // Both in the one result (the console wraps its long details over several lines)
+    $mail = collect(app(InstallationChecks::class)->run('en'))->firstWhere('key', 'mail');
+
+    expect($mail['status'])->toBe(InstallationCheckStatus::Warning)
+        ->and($mail['details'])->toContain('the `log` mailer sends no email', 'set MAIL_FROM_ADDRESS to an address of your domain');
 });
 
 test('outside production, the log mailer and the placeholder sender are fine', function () {

@@ -37,7 +37,10 @@ class InstallationChecks
     public const CERTIFICATE_WARNING_DAYS = 14;
 
     /**
-     * The mailers that deliver no email: `log` writes them to the log file, `array` keeps them in memory.
+     * The mailers that deliver no email: `log` writes them to the log file, `array` keeps them in memory. Also used by
+     * the setup wizard.
+     *
+     * @var list<string>
      */
     public const NON_DELIVERING_MAILERS = ['log', 'array'];
 
@@ -230,7 +233,7 @@ class InstallationChecks
 
     /**
      * The mailer and the sender of the emails: in production, the mailers that only write them to the log or keep them
-     * in memory (`NON_DELIVERING_MAILERS`), and the placeholder sender of `config/mail.php`, are reported too.
+     * in memory (`NON_DELIVERING_MAILERS`) and the placeholder sender of `config/mail.php` are reported too, together.
      */
     private function checkMail(bool $isProduction): void
     {
@@ -243,14 +246,18 @@ class InstallationChecks
             return;
         }
 
-        if ($isProduction && in_array($mailer, self::NON_DELIVERING_MAILERS, true)) {
-            $this->report('mail', InstallationCheckStatus::Warning, $this->text('checks.mail.not_delivered', ['mailer' => $mailer]));
+        $problems = [];
 
-            return;
+        if ($isProduction && in_array($mailer, self::NON_DELIVERING_MAILERS, true)) {
+            $problems[] = $this->text('checks.mail.not_delivered', ['mailer' => $mailer]);
         }
 
         if ($isProduction && $sender === self::PLACEHOLDER_SENDER) {
-            $this->report('mail', InstallationCheckStatus::Warning, $this->text('checks.mail.placeholder_sender', ['address' => $sender]));
+            $problems[] = $this->text('checks.mail.placeholder_sender', ['address' => $sender]);
+        }
+
+        if ($problems !== []) {
+            $this->report('mail', InstallationCheckStatus::Warning, implode('; ', $problems));
 
             return;
         }
