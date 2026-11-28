@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `AddHandler av-php82 .php` line of the root `.htaccess`, which only works on Altervista, is now commented out:
   uncomment it there. `upload-altervista-reusable.yml` writes it on its own (new `php-handler` input).
+- `och:doctor` warns, in production, when the emails are not sent (`MAIL_MAILER` is `log` or `array`) or are still sent
+  from `hello@example.com`; the setup guide now sets both in the minimal configuration
+  ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
 
 ### Fixed
 

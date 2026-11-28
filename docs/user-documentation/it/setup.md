@@ -18,7 +18,8 @@ Questa pagina è rivolta a chi **installa e gestisce** l'applicazione. Se devi s
   dell'app viene letta tramite SQLite;
 - un database MySQL/MariaDB (funziona anche SQLite, utile soprattutto in sviluppo);
 - Node.js, solo per compilare gli asset del frontend (`npm run build`) quando si installa dal codice sorgente;
-- un modo per inviare email (la funzione nativa `mail()` di PHP è supportata senza configurazioni aggiuntive).
+- un modo per inviare email: la funzione nativa `mail()` di PHP funziona senza altre impostazioni, una volta impostato
+  `MAIL_MAILER` a `failover` (vedi [Configurazione](#configurazione)).
 
 L'applicazione funziona anche su hosting condivisi senza accesso alla shell (es. Altervista): vedi
 [Attività pianificate ed email](#attività-pianificate-ed-email).
@@ -51,6 +52,10 @@ DB_USERNAME=my_database_username
 DB_PASSWORD=my_database_password
 DB_ENGINE=InnoDB
 
+# Come vengono inviate le email (failover: la funzione mail() di PHP) e il mittente
+MAIL_MAILER=failover
+MAIL_FROM_ADDRESS="noreply@och-instance.example.com"
+
 # Questo sarà l'utente root
 INITIAL_ROOT_USERNAME="Root User"
 INITIAL_ROOT_USERMAIL="root@example.com"
@@ -74,7 +79,7 @@ precedente.
 | `TRUSTED_PROXIES` | Indirizzi (o intervalli CIDR, separati da virgole) dei reverse proxy davanti all'applicazione, di cui ci si fida per le intestazioni `X-Forwarded-For` e `X-Forwarded-Proto`. Predefinito: `*` (qualsiasi peer, necessario quando l'indirizzo del proxy non è noto, es. su Altervista); lasciala vuota quando l'applicazione è raggiunta direttamente, senza proxy. |
 | `INITIAL_ROOT_USERNAME`, `INITIAL_ROOT_USERMAIL`, `INITIAL_ROOT_PASSWORD` | Nome (nome e cognome separati da uno spazio), email e password dell'utente **root**, creato da `och:install` quando il database non ha ancora utenti. La password segue le stesse regole delle password scelte dagli utenti (vedi `PASSWORD_LEAK_CHECK`): `och:install` e `och:recover-root` rifiutano una password che non le rispetta, oppure ne chiedono un'altra se eseguiti da terminale. |
 | `PASSWORD_LEAK_CHECK` | Quando `APP_ENV` è `production`, le password devono avere almeno 12 caratteri (8 altrove). Se è `true`, non devono nemmeno comparire in fughe di dati note: vengono verificate con [Have I Been Pwned](https://haveibeenpwned.com/Passwords), inviando ad `api.pwnedpasswords.com` solo i primi 5 caratteri del loro hash SHA-1. Se il servizio non risponde entro 5 secondi la password viene accettata. Predefinito: `true` in produzione (impostala a `false` sui server che non possono raggiungere il servizio) e `false` altrove. I super amministratori possono cambiarla dalle [impostazioni di sicurezza](administration/settings#sicurezza). |
-| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Come vengono inviate le email. `failover` prova prima la funzione nativa `mail()` di PHP e in caso di errore scrive l'email nel log. |
+| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Come vengono inviate le email. `failover` prova prima la funzione nativa `mail()` di PHP e in caso di errore scrive l'email nel log; `smtp` usa `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD` di un server SMTP. Se non impostati, `MAIL_MAILER` è `log` (le email, inviti e reimpostazioni della password compresi, vengono solo scritte nel file di log, mai inviate) e `MAIL_FROM_ADDRESS` è `hello@example.com`: in produzione, `och:doctor` li segnala entrambi. |
 | `QUEUE_CONNECTION` | `database` (consigliato in produzione) o `sync` (le email vengono inviate subito, durante la richiesta). |
 | `SETUP_TOKEN` | Apre la [configurazione guidata](#dal-browser) finché l'applicazione non è installata. Scegli un valore casuale e lungo: la configurazione guidata lo rimuove dal file `.env` una volta installata. |
 | `SETUP_WIZARD` | `false` disattiva la configurazione guidata, es. per le installazioni fatte dal terminale. Predefinito: `true`. |
@@ -222,7 +227,8 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
 
 - **`php artisan och:doctor`** controlla la configurazione (chiave e URL dell'applicazione, HTTPS, database e
   migrazioni, collegamento dello storage, chiavi degli assistenti IA, utente root e la sua autenticazione a due fattori,
-  super amministratori, email, notifiche push, endpoint per il cron, un `SETUP_TOKEN` rimasto dopo l'installazione) e
+  super amministratori, email (in produzione anche un mailer che non invia nulla, `log` o `array`, e il mittente
+  `hello@example.com`), notifiche push, endpoint per il cron, un `SETUP_TOKEN` rimasto dopo l'installazione) e
   indica cosa fare per ogni problema. Non modifica nulla, quindi può essere eseguito in qualsiasi momento. La
   [configurazione guidata](#dal-browser) controlla il server allo stesso modo.
 - **`php artisan och:recover-root`** restituisce l'accesso all'utente root (quello attuale, anche dopo una
