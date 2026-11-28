@@ -21,6 +21,7 @@ use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -177,12 +178,13 @@ describe('renewals', function () {
         $subscription = subscribeTo($this->publisher, $this->watchtower, '2026-03-01');
         [$march] = $subscription->renew();
 
-        expect(fn () => PublicationRequest::factory()->create([
+        // In a savepoint: on PostgreSQL the failed query would abort the transaction of the test
+        expect(fn () => DB::transaction(fn () => PublicationRequest::factory()->create([
             'subscription_id' => $subscription->id,
             'user_id' => $this->publisher->id,
             'publication_id' => $this->watchtower->id,
             'requested_at' => $march->requested_at->toDateString(),
-        ]))->toThrow(UniqueConstraintViolationException::class);
+        ])))->toThrow(UniqueConstraintViolationException::class);
 
         PublicationRequest::factory()->count(2)->create(['publication_id' => $this->book->id, 'requested_at' => '2026-03-20']);
 

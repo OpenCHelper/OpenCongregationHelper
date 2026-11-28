@@ -15,7 +15,7 @@ tuo server:
 
 | Cosa | Dove | Cosa contiene |
 |------|------|---------------|
-| **Il database** | MySQL/MariaDB (vedi `DB_DATABASE` e `DB_PREFIX` in `.env`) | Tutto ciò che è stato inserito nell'applicazione: territori, zone, assegnazioni, campagne, utenti, ruoli, pubblicazioni, poster, impostazioni. |
+| **Il database** | MySQL/MariaDB o PostgreSQL (vedi `DB_DATABASE` e `DB_PREFIX` in `.env`) | Tutto ciò che è stato inserito nell'applicazione: territori, zone, assegnazioni, campagne, utenti, ruoli, pubblicazioni, poster, impostazioni. |
 | **Il file `.env`** | Cartella principale dell'applicazione | La configurazione e i suoi segreti: la password del database, `APP_KEY` (che cifra, tra l'altro, l'autenticazione a due fattori degli utenti), le chiavi delle notifiche push (`VAPID_*`), `ARTISAN_CRON_TOKEN`. |
 | **I file caricati** | `storage/app/private/territories/` | Le immagini dei territori (caricate o scaricate da un'importazione), raggiungibili solo tramite link temporanei. |
 | | `storage/app/public/` | Le immagini dei poster (`posters/`), il logo (`branding/`) e le foto profilo (`profile-photos/`). |
@@ -50,6 +50,13 @@ test -n "$tables" && mysqldump --single-transaction --default-character-set=utf8
 Scrivi il tuo prefisso al posto di `och\_` (con una `\` prima di ogni `_`). Se nessuna tabella inizia con esso, non
 viene esportato nulla: controlla il prefisso, perché `mysqldump` senza i nomi delle tabelle esporterebbe l'intero
 database, comprese le tabelle delle altre applicazioni.
+
+Su **PostgreSQL**, esportalo invece con `pg_dump`, aggiungendo `--table='och_*'` (con il tuo prefisso) per esportare
+solo le tabelle di un prefisso:
+
+```shell
+pg_dump --no-owner -h <host> -U <utente> <database> > och-backup.sql
+```
 
 **Senza accesso alla shell** (es. su Altervista), usa lo strumento per il database del pannello dell'hosting, di solito
 phpMyAdmin: apri il database, scegli **Esporta** e il formato **SQL**. Con un prefisso delle tabelle, scegli il metodo
@@ -121,7 +128,8 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
       (invece delle impostazioni in cache), `php artisan db:wipe --force` elimina le tabelle dell'installazione (solo
       quelle che iniziano con `DB_PREFIX`, se è impostato: senza prefisso elimina **tutte** le tabelle del database,
       quindi se il database è condiviso con un'altra applicazione elimina a mano solo quelle di questa), poi
-      `mysql -u <utente> -p <database> < och-backup.sql` importa il dump;
+      `mysql -u <utente> -p <database> < och-backup.sql` (su PostgreSQL,
+      `psql -h <host> -U <utente> <database> < och-backup.sql`) importa il dump;
     - **senza accesso alla shell**, in phpMyAdmin seleziona le tabelle dell'installazione (solo quelle che iniziano con
       il prefisso, se c'è) e scegli **Elimina**, togliendo nella conferma la spunta dal controllo delle chiavi esterne
       (altrimenti alcune tabelle potrebbero non essere eliminate), poi importa il dump dalla scheda **Importa**.

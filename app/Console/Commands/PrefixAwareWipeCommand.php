@@ -60,6 +60,18 @@ class PrefixAwareWipeCommand extends WipeCommand
         $schema = $connection->getSchemaBuilder();
         $tables = array_filter($this->tableNames($connection), fn (string $table): bool => str_starts_with($table, $prefix));
 
+        // PostgreSQL cannot turn the foreign keys off, but drops the tables together with the foreign keys referencing
+        // them (only those of these tables, since the other installations never reference them), as Laravel does
+        if ($connection->getDriverName() === 'pgsql') {
+            if ($tables !== []) {
+                $grammar = $connection->getSchemaGrammar();
+
+                $connection->statement('drop table '.implode(', ', array_map(fn (string $table): string => $grammar->wrapTable($table, ''), $tables)).' cascade');
+            }
+
+            return;
+        }
+
         $schema->withoutForeignKeyConstraints(function () use ($schema, $tables, $prefix): void {
             foreach ($tables as $table) {
                 // The schema builder adds the prefix back

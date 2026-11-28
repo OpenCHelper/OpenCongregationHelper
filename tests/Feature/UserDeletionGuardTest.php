@@ -74,7 +74,9 @@ test('a user without assignments can be deleted', function () {
 test('the database refuses to delete a user who has assignments', function () {
     $assignment = assignTerritoryTo($this->publisher, returned: true);
 
-    expect(fn () => DB::table('users')->where('id', $this->publisher->id)->delete())->toThrow(QueryException::class)
+    // In a savepoint: on PostgreSQL the failed query would abort the transaction of the test
+    expect(fn () => DB::transaction(fn () => DB::table('users')->where('id', $this->publisher->id)->delete()))
+        ->toThrow(QueryException::class)
         ->and(TerritoryAssignment::find($assignment->id))->not->toBeNull();
 });
 
