@@ -200,9 +200,13 @@ a daily one renews the regular publications. They need something that runs perio
     # Process the queue (e.g. every 5 minutes)
     curl -X POST -H "X-Cron-Token: <your token>" https://och-instance.example.com/api/artisan/queue/process
 
-    # Run the scheduled jobs (e.g. every hour)
+    # Run the scheduled jobs (every minute)
     curl -X POST -H "X-Cron-Token: <your token>" https://och-instance.example.com/api/artisan/schedule/process
     ```
+
+  Call the scheduled jobs endpoint every minute, like the crontab line above: each call runs only the jobs due in
+  that minute (the weekly reminders at the day and time chosen in the settings, the renewal at 9:00), so with less
+  frequent calls they can be skipped without any error.
 
   The endpoints are rate limited (10 requests per minute).
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Setup guide**: hosts without a shell are told to call the scheduled jobs endpoint every minute, not every hour,
+  which could skip the weekly reminders and the renewal of the publications.
+
 ### Added
 
 - **Users**: in production, the root user can hand its role over to another super administrator who can log in, with
