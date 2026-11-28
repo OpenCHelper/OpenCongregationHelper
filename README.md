@@ -48,6 +48,17 @@ the nightly one by [`deploy-nightly.yml`](.github/workflows/deploy-nightly.yml).
 - Filament 5
 - Livewire 4
 
+## Supported databases
+
+| Database   | Versions tested | PHP extension | Tests on every pull request                       | Notes                                               |
+|------------|-----------------|---------------|---------------------------------------------------|-----------------------------------------------------|
+| MySQL      | 8.0             | `pdo_mysql`   | Unit and feature tests, end-to-end tests          | Used in production and by the PR previews           |
+| PostgreSQL | 17              | `pdo_pgsql`   | Unit and feature tests, setup wizard              |                                                     |
+| SQLite     | 3               | `pdo_sqlite`  | Unit and feature tests, setup wizard              | Mostly for local development                        |
+| MariaDB    | —               | `pdo_mysql`   | None                                              | Uses the MySQL driver, but is not tested by CI      |
+
+Each database is tested with and without a table prefix (`DB_PREFIX`).
+
 ## Support
 
 To receive support and/or propose new features please open an issue.
