@@ -147,3 +147,40 @@ test('a setup token left after the installation is reported', function () {
         ->doesntExpectOutputToContain('still set although the app is installed')
         ->assertSuccessful();
 });
+
+test('in production, a mailer that sends no email is reported', function (string $mailer) {
+    $this->artisan('och:install', ['--no-interaction' => true])->assertSuccessful();
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['app.debug' => false, 'mail.default' => $mailer, 'mail.from.address' => 'territories@och-instance.example.com']);
+
+    $this->artisan('och:doctor')
+        ->expectsOutputToContain("the `{$mailer}` mailer sends no email")
+        ->assertSuccessful();
+})->with(['log', 'array']);
+
+test('in production, the placeholder sender is reported', function () {
+    $this->artisan('och:install', ['--no-interaction' => true])->assertSuccessful();
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['app.debug' => false, 'mail.default' => 'failover', 'mail.from.address' => InstallationChecks::PLACEHOLDER_SENDER]);
+
+    $this->artisan('och:doctor')
+        ->expectsOutputToContain('set MAIL_FROM_ADDRESS to an address of your domain')
+        ->assertSuccessful();
+
+    config(['mail.from.address' => 'territories@och-instance.example.com']);
+
+    $this->artisan('och:doctor')
+        ->doesntExpectOutputToContain('set MAIL_FROM_ADDRESS')
+        ->doesntExpectOutputToContain('mailer sends no email')
+        ->assertSuccessful();
+});
+
+test('outside production, the log mailer and the placeholder sender are fine', function () {
+    $this->artisan('och:install', ['--no-interaction' => true])->assertSuccessful();
+    config(['mail.default' => 'log', 'mail.from.address' => InstallationChecks::PLACEHOLDER_SENDER]);
+
+    $this->artisan('och:doctor')
+        ->doesntExpectOutputToContain('mailer sends no email')
+        ->doesntExpectOutputToContain('set MAIL_FROM_ADDRESS')
+        ->assertSuccessful();
+});
