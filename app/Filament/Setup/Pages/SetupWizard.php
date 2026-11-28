@@ -159,13 +159,6 @@ class SetupWizard extends Page
     ];
 
     /**
-     * The mailers that keep the emails instead of sending them.
-     *
-     * @var list<string>
-     */
-    public const NOT_SENDING_MAILERS = ['log', 'array'];
-
-    /**
      * The keys of the push notifications, created by the Configuration step when both are missing.
      *
      * @var list<string>
@@ -1529,7 +1522,7 @@ class SetupWizard extends Page
      */
     public static function mailerDoesNotSend(): bool
     {
-        return in_array(config('mail.default'), self::NOT_SENDING_MAILERS, true);
+        return in_array(config('mail.default'), InstallationChecks::NON_DELIVERING_MAILERS, true);
     }
 
     /**
