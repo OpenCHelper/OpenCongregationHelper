@@ -7,6 +7,7 @@ use App\Enums\TagType;
 use App\Filament\Resources\Tags\Pages\ManageTags;
 use App\Filament\Tables\Columns\RecordCardColumn;
 use App\Models\Tag;
+use Closure;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -124,17 +125,21 @@ class TagResource extends Resource
 
     public static function table(Table $table): Table
     {
+        // Sorted by the name in the locale of the tags, not by the JSON of their translations, which PostgreSQL cannot sort
+        $sortByLocale = fn (string $column): Closure => fn (Builder $query, string $direction): Builder => $query
+            ->orderBy("{$column}->".Tag::getLocale(), $direction);
+
         return $table
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
                     ->label(__('filament-resources.tag.column_name'))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable(query: $sortByLocale('name')),
                 TextColumn::make('slug')
                     ->label(__('filament-resources.tag.column_slug'))
                     ->searchable()
-                    ->sortable()
+                    ->sortable(query: $sortByLocale('slug'))
                     ->copyable()
                     ->fontFamily(FontFamily::Mono)
                     ->toggleable(),

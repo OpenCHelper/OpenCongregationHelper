@@ -309,8 +309,15 @@ class UserResource extends Resource
             ->filters([
                 SelectFilter::make('departments')
                     ->label(__('filament-resources.user.filter_department'))
-                    ->relationship('departments', 'key', fn (Builder $query): Builder => $query->ordered())
-                    ->getOptionLabelFromRecordUsing(fn (Department $record): string => $record->getLabel())
+                    // Not a `relationship()`: its `select distinct` cannot be sorted by the order of the departments
+                    // on PostgreSQL, which only sorts it by the selected columns
+                    ->options(fn (): array => Department::query()->ordered()->get()
+                        ->mapWithKeys(fn (Department $department): array => [$department->getKey() => $department->getLabel()])
+                        ->all())
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        filled($data['values'] ?? null),
+                        fn (Builder $query): Builder => $query->whereHas('departments', fn (Builder $query): Builder => $query->whereKey($data['values'])),
+                    ))
                     ->multiple(),
                 TernaryFilter::make('can_login')
                     ->label(__('filament-resources.user.filter_access'))

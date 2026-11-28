@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **PostgreSQL**: the app can be installed on a PostgreSQL database, besides MySQL/MariaDB and SQLite; the tests now
+  run on it too, and the backup guide shows how to export and restore it.
+
 ## [1.0.0-rc1] - 2026-11-27
 
 ### Added

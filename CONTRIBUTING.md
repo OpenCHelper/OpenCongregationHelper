@@ -95,9 +95,9 @@ them with `npx playwright test --project=<name>` (`chromium`, `mobile` or `mobil
 They use SQLite by default: set `E2E_DB_CONNECTION` (`mysql`, `mariadb` or `pgsql`) and `E2E_DB_HOST`, `E2E_DB_PORT`,
 `E2E_DB_USERNAME`, `E2E_DB_PASSWORD` to run them on another database (the databases `e2e_app` and `e2e_setup` are
 created). Outside of CI, servers already running on the ports are reused: stop them to start from fresh data. The
-`E2E tests` workflow (`run-e2e-tests.yml`) runs them on MySQL, and the setup wizard on SQLite and MySQL: the support of
-the databases is tested by the `Pest tests` workflow (`run-pest-tests.yml`), on MySQL and SQLite, each with and
-without a table prefix.
+`E2E tests` workflow (`run-e2e-tests.yml`) runs them on MySQL, and the setup wizard on SQLite, MySQL and PostgreSQL:
+the support of the databases is tested by the `Pest tests` workflow (`run-pest-tests.yml`), on MySQL, PostgreSQL and
+SQLite, each with and without a table prefix.
 
 ### Run workflows locally
 
@@ -174,8 +174,9 @@ Every pull request runs these checks; run the ones related to your change before
 | Translations | `php artisan translations:check --excludedDirectories=vendor` |
 | End-to-end tests (Playwright) | `npm run test:e2e` (see [above](#end-to-end-tests)) |
 
-The tests run on MySQL 8 and on SQLite, each with and without a table prefix (`DB_PREFIX`): raw SQL must keep the
-prefix, and index names must fit in 64 characters.
+The tests run on MySQL 8, PostgreSQL and SQLite, each with and without a table prefix (`DB_PREFIX`): raw SQL must keep
+the prefix, and index names must fit in 64 characters. On PostgreSQL a failed query aborts the transaction it is in:
+code that expects a query to fail and goes on runs it in a savepoint (`DB::transaction()`).
 
 ## What a change includes
 

@@ -11,8 +11,8 @@ Questa pagina è rivolta a chi **installa e gestisce** l'applicazione. Se devi s
 
 ## Requisiti
 
-- PHP 8.2 o maggiore, con le estensioni `pdo_mysql` (o `pdo_sqlite`), `gd`, `intl` e `zip`;
-- un database MySQL/MariaDB (funziona anche SQLite, utile soprattutto in sviluppo);
+- PHP 8.2 o maggiore, con le estensioni `pdo_mysql` (o `pdo_pgsql`, `pdo_sqlite`), `gd`, `intl` e `zip`;
+- un database MySQL/MariaDB o PostgreSQL (funziona anche SQLite, utile soprattutto in sviluppo);
 - Node.js, solo per compilare gli asset del frontend (`npm run build`);
 - un modo per inviare email (la funzione nativa `mail()` di PHP è supportata senza configurazioni aggiuntive).
 

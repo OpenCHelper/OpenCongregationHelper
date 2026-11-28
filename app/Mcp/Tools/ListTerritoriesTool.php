@@ -51,10 +51,15 @@ class ListTerritoriesTool extends CongregationTool
                 fn (Builder $query) => $query->returned()->where('ended_at', '>=', $date),
             ));
 
-        ($filters['sort'] ?? 'name') === 'last_returned_at'
-            // The territories never returned first
-            ? $query->orderByRaw('last_returned_at is not null')->orderBy('last_returned_at')->orderBy('name')
-            : $query->orderBy('name');
+        if (($filters['sort'] ?? 'name') === 'last_returned_at') {
+            // The territories never returned first. PostgreSQL sorts the nulls last, and refuses an expression on the
+            // alias of a selected column, but has `nulls first`, which MySQL has not
+            $query->getConnection()->getDriverName() === 'pgsql'
+                ? $query->orderByRaw('last_returned_at asc nulls first')
+                : $query->orderByRaw('last_returned_at is not null')->orderBy('last_returned_at');
+        }
+
+        $query->orderBy('name');
 
         return $this->respond($this->paginate($request, $query, McpPresenter::territory(...)));
     }

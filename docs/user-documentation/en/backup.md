@@ -15,7 +15,7 @@ server:
 
 | What | Where | What it holds |
 |------|-------|---------------|
-| **The database** | MySQL/MariaDB (see `DB_DATABASE` and `DB_PREFIX` in `.env`) | Everything entered in the application: territories, zones, assignments, campaigns, users, roles, publications, posters, settings. |
+| **The database** | MySQL/MariaDB or PostgreSQL (see `DB_DATABASE` and `DB_PREFIX` in `.env`) | Everything entered in the application: territories, zones, assignments, campaigns, users, roles, publications, posters, settings. |
 | **The `.env` file** | Root folder of the application | The configuration and its secrets: the database password, `APP_KEY` (which encrypts, among other things, the two-factor authentication of the users), the keys of the push notifications (`VAPID_*`), `ARTISAN_CRON_TOKEN`. |
 | **The uploaded files** | `storage/app/private/territories/` | The territory images (uploaded or downloaded by an import), only reachable through temporary links. |
 | | `storage/app/public/` | The pictures of the posters (`posters/`), the logo (`branding/`) and the profile photos (`profile-photos/`). |
@@ -50,6 +50,13 @@ test -n "$tables" && mysqldump --single-transaction --default-character-set=utf8
 Write your prefix instead of `och\_` (with a `\` before each `_`). If no table starts with it, nothing is exported:
 check the prefix, since `mysqldump` without the names of the tables would export the whole database, the tables of the
 other applications included.
+
+On **PostgreSQL**, export it with `pg_dump` instead, adding `--table='och_*'` (with your prefix) to export only the
+tables of a prefix:
+
+```shell
+pg_dump --no-owner -h <host> -U <user> <database> > och-backup.sql
+```
 
 **Without shell access** (e.g. on Altervista), use the database tool of the hosting panel, usually phpMyAdmin: open the
 database, choose **Export** and the **SQL** format. With a table prefix, choose the **Custom** export method and select
@@ -119,7 +126,8 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
       (instead of the cached settings), `php artisan db:wipe --force` drops the tables of the installation (only those
       starting with `DB_PREFIX`, when it is set: without a prefix it drops **every** table of the database, so if the
       database is shared with another application drop the tables of this one by hand instead), then
-      `mysql -u <user> -p <database> < och-backup.sql` imports the dump;
+      `mysql -u <user> -p <database> < och-backup.sql` (on PostgreSQL,
+      `psql -h <host> -U <user> <database> < och-backup.sql`) imports the dump;
     - **without shell access**, in phpMyAdmin select the tables of the installation (only those starting with the
       prefix, if any) and choose **Drop**, unticking **Enable foreign key checks** in the confirmation (otherwise some
       tables may refuse to be dropped), then import the dump from the **Import** tab.

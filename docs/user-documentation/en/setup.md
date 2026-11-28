@@ -11,8 +11,8 @@ This page is meant for whoever **installs and maintains** the application. If yo
 
 ## Requirements
 
-- PHP 8.2 or newer, with the `pdo_mysql` (or `pdo_sqlite`), `gd`, `intl` and `zip` extensions;
-- a MySQL/MariaDB database (SQLite works too, mostly for local development);
+- PHP 8.2 or newer, with the `pdo_mysql` (or `pdo_pgsql`, `pdo_sqlite`), `gd`, `intl` and `zip` extensions;
+- a MySQL/MariaDB or PostgreSQL database (SQLite works too, mostly for local development);
 - Node.js, only to build the frontend assets (`npm run build`);
 - a way to send emails (the native PHP `mail()` function is supported out of the box).
 

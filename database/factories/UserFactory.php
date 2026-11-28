@@ -18,6 +18,16 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
+     * Keep the ID sequence of PostgreSQL past the users created with an explicit ID (e.g. the root user, ID 1).
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (): void {
+            User::syncIdSequence();
+        });
+    }
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>

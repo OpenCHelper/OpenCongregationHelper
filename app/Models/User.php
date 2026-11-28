@@ -274,6 +274,26 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
+     * Move the ID sequence of PostgreSQL past the highest ID, after users were created with an explicit ID: the
+     * sequence would otherwise hand out an ID already taken. The other databases do it by themselves.
+     */
+    public static function syncIdSequence(): void
+    {
+        $model = new self;
+        $connection = $model->getConnection();
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        $table = $connection->getQueryGrammar()->wrapTable($model->getTable());
+
+        $connection->select("select setval(pg_get_serial_sequence(?, 'id'), (select max(id) from {$table}))", [
+            $connection->getTablePrefix().$model->getTable(),
+        ]);
+    }
+
+    /**
      * Create the root user, with ID 1 whatever the next ID of the table (e.g. after a failed attempt or deleted users).
      *
      * An explicit ID needs `IDENTITY_INSERT` on SQL Server, and does not move the sequence of PostgreSQL on: the next
@@ -300,11 +320,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             }
         }
 
-        if ($driver === 'pgsql') {
-            $connection->select("select setval(pg_get_serial_sequence(?, 'id'), (select max(id) from {$table}))", [
-                $connection->getTablePrefix().$model->getTable(),
-            ]);
-        }
+        static::syncIdSequence();
 
         // The root user may have been handed over to another user before the users were wiped
         try {
