@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from `hello@example.com`; the setup guide now sets both in the minimal configuration
   ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
 
+### Fixed
+
+- **User guide**: the Setup guide lists the PHP extensions that the setup wizard and `och:doctor` require, with
+  SQLite always needed, instead of a partial list that also asked for `gd`.
+
 ## [1.0.0-rc1] - 2026-11-27
 
 ### Added

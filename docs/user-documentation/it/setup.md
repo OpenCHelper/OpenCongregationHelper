@@ -11,7 +11,11 @@ Questa pagina è rivolta a chi **installa e gestisce** l'applicazione. Se devi s
 
 ## Requisiti
 
-- PHP 8.2 o maggiore, con le estensioni `pdo_mysql` (o `pdo_sqlite`), `gd`, `intl` e `zip`;
+- PHP 8.2 o maggiore, con le estensioni `ctype`, `curl`, `date`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `intl`,
+  `json`, `libxml`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_sqlite`, `session`, `sodium`, `sqlite3`, `tokenizer`,
+  `xml`, `xmlreader` e `zip`, più `pdo_mysql` per MySQL/MariaDB (la configurazione guidata e `och:doctor` segnalano
+  quelle mancanti). Il supporto a SQLite (`pdo_sqlite` e `sqlite3`) serve sempre, anche con MySQL, perché la guida
+  dell'app viene letta tramite SQLite;
 - un database MySQL/MariaDB (funziona anche SQLite, utile soprattutto in sviluppo);
 - Node.js, solo per compilare gli asset del frontend (`npm run build`);
 - un modo per inviare email: la funzione nativa `mail()` di PHP funziona senza altre impostazioni, una volta impostato
