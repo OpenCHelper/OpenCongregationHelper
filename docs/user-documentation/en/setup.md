@@ -11,7 +11,11 @@ This page is meant for whoever **installs and maintains** the application. If yo
 
 ## Requirements
 
-- PHP 8.2 or newer, with the `pdo_mysql` (or `pdo_sqlite`), `gd`, `intl` and `zip` extensions;
+- PHP 8.2 or newer, with the `ctype`, `curl`, `date`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `intl`, `json`,
+  `libxml`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_sqlite`, `session`, `sodium`, `sqlite3`, `tokenizer`, `xml`,
+  `xmlreader` and `zip` extensions, plus `pdo_mysql` for MySQL/MariaDB (the setup wizard and `och:doctor` report the
+  missing ones). SQLite support (`pdo_sqlite` and `sqlite3`) is always needed, even with MySQL, since the in-app guide
+  is read through SQLite;
 - a MySQL/MariaDB database (SQLite works too, mostly for local development);
 - Node.js, only to build the frontend assets (`npm run build`) when installing from the source code;
 - a way to send emails (the native PHP `mail()` function is supported out of the box).
