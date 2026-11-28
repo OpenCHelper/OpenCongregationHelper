@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Releases**: every release comes with the application ready to upload to a server (`OpenCongregationHelper.zip`
+  and `OpenCongregationHelper.tar.gz`), with the PHP dependencies and the frontend assets already built, so installing
+  it needs no Composer nor Node.js.
+
 ## [1.0.0-rc1] - 2026-11-27
 
 ### Added
