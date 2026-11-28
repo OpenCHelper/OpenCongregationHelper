@@ -30,7 +30,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 # Never create the same release twice in parallel
 concurrency:
@@ -40,6 +40,8 @@ concurrency:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Creating and editing the releases
     outputs:
       archive-tags: ${{ steps.create.outputs.archive-tags }}
 
@@ -132,6 +134,8 @@ jobs:
     if: needs.create-release.outputs.archive-tags != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write # Attaching the archives to the release
     strategy:
       fail-fast: false
       matrix:
