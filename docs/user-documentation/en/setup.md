@@ -14,7 +14,8 @@ This page is meant for whoever **installs and maintains** the application. If yo
 - PHP 8.2 or newer, with the `pdo_mysql` (or `pdo_sqlite`), `gd`, `intl` and `zip` extensions;
 - a MySQL/MariaDB database (SQLite works too, mostly for local development);
 - Node.js, only to build the frontend assets (`npm run build`);
-- a way to send emails (the native PHP `mail()` function is supported out of the box).
+- a way to send emails: the native PHP `mail()` function works without other settings, once `MAIL_MAILER` is set to
+  `failover` (see [Configuration](#configuration)).
 
 The application also runs on shared hosting without shell access (e.g. Altervista): see
 [Scheduled tasks and emails](#scheduled-tasks-and-emails).
@@ -47,6 +48,10 @@ DB_USERNAME=my_database_username
 DB_PASSWORD=my_database_password
 DB_ENGINE=InnoDB
 
+# How emails are sent (failover: the PHP mail() function) and their sender
+MAIL_MAILER=failover
+MAIL_FROM_ADDRESS="noreply@och-instance.example.com"
+
 # This will be the root user
 INITIAL_ROOT_USERNAME="Root User"
 INITIAL_ROOT_USERMAIL="root@example.com"
@@ -69,7 +74,7 @@ changing them in `.env`, or the settings not changed from those pages keep the p
 | `TRUSTED_PROXIES` | Addresses (or CIDR ranges, comma-separated) of the reverse proxies in front of the application, whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted. Defaults to `*` (any peer, needed when the address of the proxy is not known, e.g. on Altervista); leave it empty when the application is reached directly, without a proxy. |
 | `INITIAL_ROOT_USERNAME`, `INITIAL_ROOT_USERMAIL`, `INITIAL_ROOT_PASSWORD` | Name (first and last name separated by a space), email and password of the **root** user, created by `och:install` while the database has no users. The password follows the same rules as the passwords chosen by the users (see `PASSWORD_LEAK_CHECK`): `och:install` and `och:recover-root` refuse one that breaks them, or ask for another one when run from a terminal. |
 | `PASSWORD_LEAK_CHECK` | When `APP_ENV` is `production`, the passwords need at least 12 characters (8 elsewhere). When this is `true`, they must not appear in a known data leak either: they are checked with [Have I Been Pwned](https://haveibeenpwned.com/Passwords), by sending only the first 5 characters of their SHA-1 hash to `api.pwnedpasswords.com`. If the service does not answer within 5 seconds the password is accepted. Defaults to `true` in production (set it to `false` on servers that cannot reach the service) and to `false` elsewhere. The super administrators can change it from the [Security settings](administration/settings#security). |
-| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | How emails are sent. `failover` tries the native PHP `mail()` function first and falls back to the log. |
+| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | How emails are sent. `failover` tries the native PHP `mail()` function first and falls back to the log; `smtp` uses the `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD` of an SMTP server. When not set, `MAIL_MAILER` is `log` (the emails, invitations and password resets included, are only written to the log file, never sent) and `MAIL_FROM_ADDRESS` is `hello@example.com`: in production, `och:doctor` warns about both. |
 | `QUEUE_CONNECTION` | `database` (recommended in production) or `sync` (emails are sent immediately, during the request). |
 | `SETUP_TOKEN` | Opens the [setup wizard](#from-the-browser) while the application is not installed. Choose a long random value: the wizard removes it from `.env` once installed. |
 | `SETUP_WIZARD` | `false` turns the setup wizard off, e.g. for the installations set up from the terminal. Defaults to `true`. |
@@ -178,7 +183,8 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
 ## Troubleshooting
 
 - **`php artisan och:doctor`** checks the configuration (application key and URL, HTTPS, database and migrations,
-  storage link, keys of the AI assistants, root user and its two-factor authentication, super administrators, emails,
+  storage link, keys of the AI assistants, root user and its two-factor authentication, super administrators, emails
+  (in production also a mailer that sends nothing, `log` or `array`, and the `hello@example.com` sender),
   push notifications, cron endpoints, a `SETUP_TOKEN` left after the installation) and tells what to do about each
   problem. It changes nothing, so it can run any time. The [setup wizard](#from-the-browser) checks the server the same
   way.
