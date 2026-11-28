@@ -46,6 +46,24 @@ test('the scheduler endpoint runs with a valid cron token', function () {
         ->assertJson(['success' => true]);
 });
 
+test('the queue endpoint reads its parameters from the query string or the body', function () {
+    config(['app.artisan_cron_token' => 'cron-secret', 'queue.default' => 'database']);
+    $headers = ['X-Cron-Token' => 'cron-secret'];
+
+    // The URL the setup wizard shows, for external cron services that cannot send a body
+    $this->postJson($this->artisanUrl.'/queue/process?maxJobs=10', [], $headers)
+        ->assertOk()
+        ->assertJson(['success' => true]);
+    $this->postJson($this->artisanUrl.'/queue/process', ['maxJobs' => 10, 'maxTime' => 120, 'timeout' => 60, 'tries' => 5], $headers)
+        ->assertOk();
+
+    // The documented limits
+    $this->postJson($this->artisanUrl.'/queue/process?maxJobs=11', [], $headers)->assertBadRequest();
+    $this->postJson($this->artisanUrl.'/queue/process', ['maxTime' => 121], $headers)->assertBadRequest();
+    $this->postJson($this->artisanUrl.'/queue/process', ['timeout' => 61], $headers)->assertBadRequest();
+    $this->postJson($this->artisanUrl.'/queue/process', ['tries' => 6], $headers)->assertBadRequest();
+});
+
 test('jobs processed through the cron endpoints build URLs from the application URL', function () {
     config(['app.artisan_cron_token' => 'cron-secret', 'app.url' => 'https://opencongregationhelper.example.test/']);
 

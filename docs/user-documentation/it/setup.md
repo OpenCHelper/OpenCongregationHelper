@@ -206,14 +206,27 @@ tempo e una giornaliera rinnova le pubblicazioni periodiche. Richiedono qualcosa
   che chiami questi endpoint, raggiungibili sotto il percorso `/api/artisan` di `APP_URL`:
 
     ```shell
-    # Elabora la coda (es. ogni 5 minuti)
-    curl -X POST -H "X-Cron-Token: <il tuo token>" https://och-instance.example.com/api/artisan/queue/process
+    # Elabora la coda (ogni minuto)
+    curl -X POST -H "X-Cron-Token: <il tuo token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10"
 
     # Esegue le attività pianificate (es. ogni ora)
     curl -X POST -H "X-Cron-Token: <il tuo token>" https://och-instance.example.com/api/artisan/schedule/process
     ```
 
   Gli endpoint hanno un limite di 10 richieste al minuto.
+
+  Ogni chiamata all'endpoint della coda elabora al massimo `maxJobs` lavori, poi si ferma (si ferma anche appena la coda
+  è vuota): chiamalo ogni minuto con `maxJobs=10`, altrimenti una notifica a molti utenti impiega ore a essere inviata.
+  Accetta questi parametri, nella query string (come sopra) o nel corpo della richiesta:
+
+  | Parametro | Predefinito | Valori ammessi | Significato |
+  |-----------|-------------|----------------|-------------|
+  | `maxJobs` | 1 | 1–10 | Lavori elaborati da ogni chiamata. |
+  | `maxTime` | 60 | 1–120 | Secondi dopo i quali la chiamata smette di elaborare lavori. |
+  | `timeout` | 60 | 1–60 | Secondi che ogni lavoro può durare. |
+  | `tries` | 1 | 1–5 | Tentativi per ogni lavoro prima che venga segnato come fallito. |
+
+  Un valore fuori da questi limiti viene rifiutato (HTTP 400).
 
 ## Notifiche push
 

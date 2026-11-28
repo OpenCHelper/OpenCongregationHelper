@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
+  (`?maxJobs=10`), and the installation guide documents the parameters of the queue endpoint and recommends calling it
+  every minute, so that notifications to many users are not sent over hours.
+
 ## [1.0.0-rc1] - 2026-11-27
 
 ### Added
