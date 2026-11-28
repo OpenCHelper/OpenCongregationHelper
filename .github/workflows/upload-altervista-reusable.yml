@@ -56,6 +56,14 @@ on:
         required: false
         default: false
         type: boolean
+      php-handler:
+        description: >-
+          PHP handler of the space (`AddHandler <handler> .php`), written in the root `.htaccess` of an application
+          installed in the root of its space (see `environment-folder`; archive deployments take it from the
+          `SPACE_PHP_HANDLER` variable instead). Empty to leave the `.htaccess` as it is.
+        required: false
+        default: "av-php82"
+        type: string
       repository:
         description: >-
           Repository to deploy (`owner/name`), e.g. when called from another repository to deploy a release of this
@@ -253,6 +261,19 @@ jobs:
             scripts/git_ftp_ignore_globs.sh .git-ftp-ignore vendor
             echo "EOF_NEVER_DEPLOYED"
           } >> "$GITHUB_OUTPUT"
+
+      # The root `.htaccess` ships with the handler commented out, as it only works on Altervista
+      - name: Set the PHP handler
+        if: inputs.environment-folder == '' && inputs.php-handler != ''
+        env:
+          PHP_HANDLER: ${{ inputs.php-handler }}
+        run: |
+          if [[ ! "$PHP_HANDLER" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::Invalid PHP handler: '${PHP_HANDLER}'."
+            exit 1
+          fi
+          sed -i -E '/^#?[[:space:]]*AddHandler[[:space:]].*\.php$/d' .htaccess
+          sed -i "1i AddHandler ${PHP_HANDLER} .php" .htaccess
 
       - name: FTP Deploy (application)
         if: inputs.environment-folder == ''

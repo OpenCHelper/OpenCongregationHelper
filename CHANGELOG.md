@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `OpenCongregationHelper.tar.gz`), with the PHP dependencies and the frontend assets already built, so installing
   it needs no Composer nor Node.js.
 
+### Changed
+
+- The `AddHandler av-php82 .php` line of the root `.htaccess`, which only works on Altervista, is now commented out:
+  uncomment it there. `upload-altervista-reusable.yml` writes it on its own (new `php-handler` input).
+
 ## [1.0.0-rc1] - 2026-11-27
 
 ### Added
