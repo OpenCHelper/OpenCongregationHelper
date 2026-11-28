@@ -14,7 +14,7 @@ import {
     searchTableUntilApplied,
     visit,
 } from './support/filament';
-import { expect, logIn, test, uniqueName, users } from './support/fixtures';
+import { expect, logIn, test, uniqueName, useOwnAddress, users } from './support/fixtures';
 import { linkInMailsTo } from './support/mail';
 
 /**
@@ -242,6 +242,8 @@ test.describe('Onboarding workflow', () => {
         let invitation: string | null = null;
         await expect.poll(() => (invitation = linkInMailsTo(email, /\/password-reset\/reset/))).not.toBeNull();
         const invited = await (await browser.newContext({ baseURL: appURL })).newPage();
+        // The form allows 2 attempts a minute per address: from 127.0.0.1, other tests (or repeats) may have used them
+        await useOwnAddress(invited);
         await visit(invited, invitation!);
         await expect(invited.getByRole('heading', { name: 'Choose your password' })).toBeVisible();
         await field(invited, 'Password').fill(password);
