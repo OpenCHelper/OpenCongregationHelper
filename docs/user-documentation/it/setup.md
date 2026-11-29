@@ -17,7 +17,7 @@ Questa pagina è rivolta a chi **installa e gestisce** l'applicazione. Se devi s
   quelle mancanti). Il supporto a SQLite (`pdo_sqlite` e `sqlite3`) serve sempre, anche con MySQL, perché la guida
   dell'app viene letta tramite SQLite;
 - un database MySQL/MariaDB (funziona anche SQLite, utile soprattutto in sviluppo);
-- Node.js, solo per compilare gli asset del frontend (`npm run build`);
+- Node.js, solo per compilare gli asset del frontend (`npm run build`) quando si installa dal codice sorgente;
 - un modo per inviare email: la funzione nativa `mail()` di PHP funziona senza altre impostazioni, una volta impostato
   `MAIL_MAILER` a `failover` (vedi [Configurazione](#configurazione)).
 
@@ -91,11 +91,45 @@ precedente.
 
 ## Installazione
 
+### Ottenere i file
+
+Ogni [release](https://github.com/OpenCHelper/OpenCongregationHelper/releases) include l'applicazione pronta da
+caricare, come `OpenCongregationHelper.zip` o `OpenCongregationHelper.tar.gz` (gli stessi file): le dipendenze PHP
+sono installate e gli asset del frontend compilati, quindi non servono né Composer né Node.js. Estraila nella
+cartella del sito (i suoi file sono nella radice dell'archivio), ad esempio caricandola tramite FTP o il file manager
+dell'hosting ed estraendola lì.
+
+Per prepararla da te, invece, dal codice sorgente della release (ad esempio sul tuo computer, per poi caricare il
+risultato), installa le dipendenze PHP e compila gli asset del frontend:
+
+```shell
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+```
+
+La cartella `node_modules/` non serve sul server.
+
+### Server web
+
+La **document root** del sito deve essere la cartella `public/`: solo i suoi file devono essere raggiungibili dal web,
+mentre `.env` e `storage/` non devono esserlo.
+
+Se l'hosting non permette di cambiarla (come su Altervista), metti comunque l'applicazione nella cartella del sito: il
+suo `.htaccess` principale manda ogni richiesta a `public/`. Serve Apache con `mod_rewrite`; senza, il `.htaccess`
+blocca ogni richiesta, così che `.env` e gli altri file non vengano mai serviti. Gli altri server web (es. nginx)
+devono puntare la document root a `public/`.
+
+Su **Altervista**, con l'applicazione nella cartella del sito, aggiungi anche la riga `AddHandler av-php82 .php`
+all'inizio del `.htaccess` principale: fa eseguire l'applicazione con PHP 8.2 (`av-php83` per la 8.3, e così via).
+Aggiungila solo lì: su ogni altro hosting il server invierebbe i file PHP come testo invece di eseguirli. I
+[workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) per Altervista la aggiungono da
+soli.
+
 ### Dal browser
 
 ![La configurazione guidata, dal token di configurazione all'app installata](/docs/user-documentation/it/assets/setup-wizard.gif)
 
-Una volta caricati i file sul server (con le dipendenze PHP e gli asset del frontend), aggiungi un `SETUP_TOKEN` a tua
+Una volta caricati i file sul server (vedi [Ottenere i file](#ottenere-i-file)), aggiungi un `SETUP_TOKEN` a tua
 scelta nel file `.env`, poi apri l'applicazione: finché non è installata, ogni pagina apre la **configurazione
 guidata** (`/setup`), che chiede il token e poi:
 
@@ -130,7 +164,8 @@ solo come aggiungerne uno, così che nessun altro possa installare l'applicazion
 
 ### Dal terminale
 
-1. Installa le dipendenze PHP e compila gli asset del frontend:
+1. Installa le dipendenze PHP e compila gli asset del frontend (non serve con l'archivio di una release, vedi
+   [Ottenere i file](#ottenere-i-file)):
 
     ```shell
     composer install --no-dev --optimize-autoloader
@@ -168,7 +203,9 @@ solo come aggiungerne uno, così che nessun altro possa installare l'applicazion
 > ⚠️ **Prima di aggiornare**, fai il backup del database, del file `.env` e della cartella `storage/` (vedi
 > [Backup e ripristino](backup)): se l'aggiornamento non riesce, potrai tornare alla versione precedente.
 
-Sostituisci i file con quelli della nuova versione (mantenendo `.env` e `storage/`), poi esegui:
+Sostituisci i file con quelli della nuova versione (vedi [Ottenere i file](#ottenere-i-file)), mantenendo `.env` e
+`storage/` (su Altervista, aggiungi di nuovo la riga `AddHandler` al nuovo `.htaccess` principale, vedi
+[Server web](#server-web)), poi esegui:
 
 ```shell
 php artisan och:post-deploy

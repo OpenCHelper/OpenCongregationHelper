@@ -14,7 +14,7 @@ You choose where to host the webapp, you own the data.
 
 | Feature | What it does | Screenshot |
 | --- | --- | --- |
-| **Setup wizard** | Install from the browser, no terminal needed: it checks the server, fills in the `.env` file, creates the database and the root user, and sets up the congregation step by step | <a href="docs/user-documentation/en/setup.md#from-the-browser"><img src="docs/user-documentation/en/assets/setup-wizard.gif" alt="Setup wizard" width="300"></a> |
+| **Setup wizard** | Upload the archive of a [release](https://github.com/OpenCHelper/OpenCongregationHelper/releases) and install from the browser, no terminal nor build tools needed: it checks the server, fills in the `.env` file, creates the database and the root user, and sets up the congregation step by step | <a href="docs/user-documentation/en/setup.md#from-the-browser"><img src="docs/user-documentation/en/assets/setup-wizard.gif" alt="Setup wizard" width="300"></a> |
 | **Territories and zones** | Create territories one by one or import them from a CSV file, group them into zones, and add a map, an image (e.g. a scanned paper card), notes and tags | <a href="docs/user-documentation/en/territories/assets/territory-view.webp"><img src="docs/readme-screenshots/territory-view.webp" alt="Territories and zones" width="300"></a> |
 | **Assignments** | Record when a territory is given out and returned, with the full history of each one | <a href="docs/user-documentation/en/territories/assets/territory-assignment-history.webp"><img src="docs/readme-screenshots/territory-assignment-history.webp" alt="Assignments" width="300"></a> |
 | **Campaigns** | Follow special activities (e.g. the Memorial invitations) separately, with their dates and progress | <a href="docs/user-documentation/en/assignments/assets/campaign-view.webp"><img src="docs/readme-screenshots/campaign-view.webp" alt="Campaigns" width="300"></a> |
@@ -110,5 +110,8 @@ workflow manually instead (`deploy` or `destroy` action, with the number of the 
 
 Other installations call the reusable
 [`upload-altervista-reusable.yml`](.github/workflows/upload-altervista-reusable.yml) workflow from their own repository
-(see its inputs).
+(see its inputs). It writes the `AddHandler` line that selects the PHP version on Altervista for the version of the
+`.php-version` file of the code deployed (`php-version` input to set another one). It no longer reads the
+`SPACE_PHP_HANDLER` variable of the caller: to keep a handler of your own, pass it as the `php-handler` input (e.g.
+`php-handler: ${{ vars.SPACE_PHP_HANDLER }}`).
 
