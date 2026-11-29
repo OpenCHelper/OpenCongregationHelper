@@ -120,10 +120,10 @@ blocca ogni richiesta, così che `.env` e gli altri file non vengano mai serviti
 devono puntare la document root a `public/`.
 
 Su **Altervista**, con l'applicazione nella cartella del sito, aggiungi anche la riga `AddHandler av-php82 .php`
-all'inizio del `.htaccess` principale: fa eseguire l'applicazione con PHP 8.2 (la versione del file `.php-version`,
-es. `av-php83` per la 8.3). Aggiungila solo lì: su ogni altro hosting il server invierebbe i file PHP come testo
-invece di eseguirli. I [workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) per
-Altervista la aggiungono da soli.
+all'inizio del `.htaccess` principale: fa eseguire l'applicazione con PHP 8.2 (`av-php83` per la 8.3, e così via).
+Aggiungila solo lì: su ogni altro hosting il server invierebbe i file PHP come testo invece di eseguirli. I
+[workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) per Altervista la aggiungono da
+soli.
 
 ### Dal browser
 

@@ -119,10 +119,10 @@ its root `.htaccess` sends every request to `public/`. This needs Apache with `m
 must point the document root to `public/`.
 
 On **Altervista**, with the application in the folder of the site, also add the line `AddHandler av-php82 .php` at
-the top of the root `.htaccess`: it runs the application with PHP 8.2 (the version in the `.php-version` file, e.g.
-`av-php83` for 8.3). Add it only there: on any other hosting the server would send the PHP files as plain text
-instead of running them. The [deployment workflows](https://github.com/OpenCHelper/OpenCongregationHelper#deploying)
-for Altervista add it on their own.
+the top of the root `.htaccess`: it runs the application with PHP 8.2 (`av-php83` for 8.3, and so on). Add it only
+there: on any other hosting the server would send the PHP files as plain text instead of running them. The
+[deployment workflows](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) for Altervista add it on their
+own.
 
 ### From the browser
 
