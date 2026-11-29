@@ -256,9 +256,13 @@ tempo e una giornaliera rinnova le pubblicazioni periodiche. Richiedono qualcosa
     # Elabora la coda (ogni minuto)
     curl -X POST -H "X-Cron-Token: <il tuo token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10&maxTime=25"
 
-    # Esegue le attività pianificate (es. ogni ora)
+    # Esegue le attività pianificate (ogni minuto)
     curl -X POST -H "X-Cron-Token: <il tuo token>" https://och-instance.example.com/api/artisan/schedule/process
     ```
+
+  Chiama l'endpoint delle attività pianificate ogni minuto, come la riga del crontab qui sopra: ogni chiamata esegue
+  solo le attività previste in quel minuto (i promemoria settimanali al giorno e all'ora scelti nelle impostazioni, il
+  rinnovo alle 9:00), quindi con chiamate meno frequenti possono essere saltate senza alcun errore.
 
   Gli endpoint hanno un limite di 10 richieste al minuto.
 
