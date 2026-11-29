@@ -38,9 +38,9 @@ Each resource has the permissions of the actions it offers:
 | **View Any** | open the list of that resource | all |
 | **View** | open the details of a record | all |
 | **Create** / **Update** | create, edit records | all (*Department* only **Update**) |
-| **Delete** | delete a record | all but *Department* and *Regular publications* |
-| **Delete Any** | delete the selected records at once | Territory, Territory Zone, Territory Assignment, Campaign, User, Poster, Request, Tag, Role |
-| **Restore**, **Force Delete** (and their *Any* versions) | restore deleted records, delete them permanently | Territory, Territory Zone, Territory Assignment, Campaign |
+| **Delete** | delete a record | all but *Department* and *Publisher Receiving Publications* |
+| **Delete Any** | delete the selected records at once | Territory, Zone, Assignment, Campaign, User, Poster, Request, Tag, Role |
+| **Restore**, **Force Delete** (and their *Any* versions) | restore deleted records, delete them permanently | Territory, Zone, Assignment, Campaign |
 | **Reorder** | change the order of the list | Publication |
 
 *User* also has **Restore**, **Force Delete** (and their *Any* versions), **Replicate** and **Reorder**, not used at
@@ -48,8 +48,8 @@ the moment. The activity log and the mail log have no permissions: only the supe
 
 Some permissions have a special meaning:
 
-- **Create** on *Territory Assignment* allows to **assign** territories, **Update** allows to **return** them;
-- without **View Any** on *Territory Assignment*, the user only sees **their own** assignments;
+- **Create** on *Assignment* allows to **assign** territories, **Update** allows to **return** them;
+- without **View Any** on *Assignment*, the user only sees **their own** assignments;
 - **View Any** on *Territory* shows the statistics, the territory coverage and the map on the
   [dashboard](../basics/dashboard).
 
@@ -60,8 +60,8 @@ administrators the [settings](settings) and the application logs.
 
 | Role | Suggested permissions |
 |------|-----------------------|
-| **Publisher** | View / View Any on Territory and Territory Zone, View on Territory Assignment. Publishers see the territories and only their own assignments. |
-| **Territory servant** | Everything on Territory, Territory Zone, Territory Assignment and Campaign, plus View / View Any on User. |
+| **Publisher** | View / View Any on Territory and Zone, View on Assignment. Publishers see the territories and only their own assignments. |
+| **Territory servant** | Everything on Territory, Zone, Assignment and Campaign, plus View / View Any on User. |
 | **Administrator** | The **super_admin** role. |
 
 > 💡 **Tip:** after changing a role, [impersonate](users) a user with that role to check what they see.
