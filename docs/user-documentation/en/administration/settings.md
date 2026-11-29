@@ -121,5 +121,5 @@ Click **Save changes** to apply them: they take effect immediately, for every us
 Under each option, **Default** shows its value before it is changed here: for the map centre, the personal data, the
 return requests from the public page and the check of compromised passwords, the value set in `.env` by whoever
 installed the application (see the [Setup guide](../setup)). These four options keep following `.env` until they are
-changed here; to make one follow `.env` again, set it back to its default value and save. The name, language and
-timezone of the application are set only in `.env`.
+changed here; to make one follow `.env` again, set it back to its default value and save. The language and timezone
+of the application are set only in `.env`.

@@ -129,4 +129,4 @@ dati personali, le richieste di riconsegna dalla pagina pubblica e la verifica d
 impostato nel file `.env` da chi ha installato l'applicazione (vedi la [Guida al setup](../setup)). Queste quattro
 opzioni continuano a seguire il file `.env`
 finché non vengono cambiate qui; per farne seguire di nuovo il file `.env` a una, reimpostala al suo valore
-predefinito e salva. Il nome, la lingua e il fuso orario dell'applicazione si impostano solo nel file `.env`.
+predefinito e salva. La lingua e il fuso orario dell'applicazione si impostano solo nel file `.env`.
