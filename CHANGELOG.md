@@ -33,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Setup guide**: hosts without a shell are told to call the scheduled jobs endpoint every minute, not every hour,
   which could skip the weekly reminders and the renewal of the publications
   ([#124](https://github.com/OpenCHelper/OpenCongregationHelper/pull/124)).
+- **Territories**: the uploaded image of a territory shows its name and its open, download and edit buttons again,
+  instead of an empty box ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
+- **Requests**: the chart of the copies requested and delivered no longer shows a month twice and skips another
+  on the last days of a month ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
+- **User guide**: the screenshots that showed an older version of the application (old name and menu, removed
+  buttons and fields) match the current one again, in English and Italian, and the guide for publishers has a
+  screenshot of what a publisher sees ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
 
 ## [1.0.0-rc1] - 2026-11-27
 

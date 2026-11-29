@@ -8,7 +8,7 @@ order: 3
 If you received an account to see your territories, this is what you need to know. Depending on the permissions
 given by your congregation, some menu items may be missing.
 
-![The application seen by a publisher](/docs/user-documentation/en/administration/assets/impersonation.webp)
+![The application seen by a publisher](/docs/user-documentation/en/guides/assets/publisher-view.webp)
 
 ## Finding your territories
 
