@@ -126,7 +126,7 @@ Clicca **Salva** per applicarle: hanno effetto subito, per tutti gli utenti.
 
 Sotto la maggior parte delle opzioni, **Predefinito** mostra il loro valore prima che venga cambiato qui: per il
 centro delle mappe, i dati personali, le richieste di riconsegna dalla pagina pubblica e la verifica delle password
-compromesse, il valore impostato nel file `.env` da chi ha installato l'applicazione (vedi la [Guida al setup](../setup)). Queste quattro
-opzioni continuano a seguire il file `.env`
+compromesse, il valore impostato nel file `.env` da chi ha installato l'applicazione (vedi la
+[Guida al setup](../setup)). Queste quattro opzioni continuano a seguire il file `.env`
 finché non vengono cambiate qui; per farne seguire di nuovo il file `.env` a una, reimpostala al suo valore
 predefinito e salva. Il nome, la lingua e il fuso orario dell'applicazione si impostano solo nel file `.env`.
