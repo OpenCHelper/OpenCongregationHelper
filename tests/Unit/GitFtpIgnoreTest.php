@@ -51,6 +51,7 @@ test('the files never deployed include what serves only to develop, build or tes
     'playwright.config.ts',
     'zizmor.yml',
     'README.md',
+    'docs/readme-screenshots/dashboard.webp',
     'CONTRIBUTING.md',
     'composer.lock',
     'package.json',

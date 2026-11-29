@@ -20,6 +20,7 @@ AGENTS.md
 CLAUDE.md
 CONTRIBUTING.md
 README.md
+docs/readme-screenshots/*
 boost.json
 .dockerignore
 .editorconfig
