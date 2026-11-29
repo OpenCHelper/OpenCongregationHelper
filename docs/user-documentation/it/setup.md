@@ -119,10 +119,11 @@ suo `.htaccess` principale manda ogni richiesta a `public/`. Serve Apache con `m
 blocca ogni richiesta, così che `.env` e gli altri file non vengano mai serviti. Gli altri server web (es. nginx)
 devono puntare la document root a `public/`.
 
-Il `.htaccess` principale contiene anche, commentata, la riga `AddHandler av-php82 .php`: seleziona PHP 8.2 su
-**Altervista**, e serve solo lì, quando l'applicazione è nella cartella del sito. Togli il commento (il `#` davanti)
-su Altervista; lasciala commentata su ogni altro hosting, dove il server invierebbe i file PHP come testo invece di
-eseguirli.
+Su **Altervista**, con l'applicazione nella cartella del sito, aggiungi anche la riga `AddHandler av-php82 .php`
+all'inizio del `.htaccess` principale: fa eseguire l'applicazione con PHP 8.2 (la versione del file `.php-version`,
+es. `av-php83` per la 8.3). Aggiungila solo lì: su ogni altro hosting il server invierebbe i file PHP come testo
+invece di eseguirli. I [workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) per
+Altervista la aggiungono da soli.
 
 ### Dal browser
 
@@ -203,7 +204,7 @@ solo come aggiungerne uno, così che nessun altro possa installare l'applicazion
 > [Backup e ripristino](backup)): se l'aggiornamento non riesce, potrai tornare alla versione precedente.
 
 Sostituisci i file con quelli della nuova versione (vedi [Ottenere i file](#ottenere-i-file)), mantenendo `.env` e
-`storage/` (su Altervista, togli di nuovo il commento alla riga `AddHandler` del nuovo `.htaccess` principale, vedi
+`storage/` (su Altervista, aggiungi di nuovo la riga `AddHandler` al nuovo `.htaccess` principale, vedi
 [Server web](#server-web)), poi esegui:
 
 ```shell
