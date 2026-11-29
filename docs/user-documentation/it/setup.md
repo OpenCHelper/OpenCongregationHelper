@@ -217,7 +217,7 @@ tempo e una giornaliera rinnova le pubblicazioni periodiche. Richiedono qualcosa
 
     ```shell
     # Elabora la coda (ogni minuto)
-    curl -X POST -H "X-Cron-Token: <il tuo token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10"
+    curl -X POST -H "X-Cron-Token: <il tuo token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10&maxTime=25"
 
     # Esegue le attività pianificate (es. ogni ora)
     curl -X POST -H "X-Cron-Token: <il tuo token>" https://och-instance.example.com/api/artisan/schedule/process
@@ -227,13 +227,14 @@ tempo e una giornaliera rinnova le pubblicazioni periodiche. Richiedono qualcosa
 
   Ogni chiamata all'endpoint della coda elabora al massimo `maxJobs` lavori, poi si ferma (si ferma anche appena la coda
   è vuota): chiamalo ogni minuto con `maxJobs=10`, altrimenti una notifica a molti utenti impiega ore a essere inviata.
+  Tieni `maxTime` sotto il limite di tempo di esecuzione PHP del tuo hosting (`max_execution_time`, spesso 30 secondi):
+  se PHP interrompe la chiamata durante un lavoro, quel lavoro (es. un'email di notifica) viene segnato come fallito.
   Accetta questi parametri, nella query string (come sopra) o nel corpo della richiesta:
 
   | Parametro | Predefinito | Valori ammessi | Significato |
   |-----------|-------------|----------------|-------------|
   | `maxJobs` | 1 | 1–10 | Lavori elaborati da ogni chiamata. |
   | `maxTime` | 60 | 1–120 | Secondi dopo i quali la chiamata smette di elaborare lavori. |
-  | `timeout` | 60 | 1–60 | Secondi che ogni lavoro può durare. |
   | `tries` | 1 | 1–5 | Tentativi per ogni lavoro prima che venga segnato come fallito. |
 
   Un valore fuori da questi limiti viene rifiutato (HTTP 400).

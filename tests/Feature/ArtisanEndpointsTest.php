@@ -51,7 +51,7 @@ test('the queue endpoint reads its parameters from the query string or the body'
     $headers = ['X-Cron-Token' => 'cron-secret'];
 
     // The URL the setup wizard shows, for external cron services that cannot send a body
-    $this->postJson($this->artisanUrl.'/queue/process?maxJobs=10', [], $headers)
+    $this->postJson($this->artisanUrl.'/queue/process?maxJobs=10&maxTime=25', [], $headers)
         ->assertOk()
         ->assertJson(['success' => true]);
     $this->postJson($this->artisanUrl.'/queue/process', ['maxJobs' => 10, 'maxTime' => 120, 'timeout' => 60, 'tries' => 5], $headers)
