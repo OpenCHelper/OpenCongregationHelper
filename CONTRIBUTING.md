@@ -137,7 +137,8 @@ FTP_USERNAME={username}
 
 # Router of the space
 SPACE_DEFAULT_ENVIRONMENT=demo
-SPACE_PHP_HANDLER=av-php82
+# Optional: by default `av-php<major><minor>`, from the `.php-version` file
+# SPACE_PHP_HANDLER=av-php82
 ```
 
 ```dotenv

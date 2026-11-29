@@ -15,8 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The `AddHandler av-php82 .php` line of the root `.htaccess`, which only works on Altervista, is now commented out:
-  uncomment it there. `upload-altervista-reusable.yml` writes it on its own (new `php-handler` input).
+- The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on Altervista: add it
+  there by hand. The Altervista deployments write it on their own, for the PHP version of `.php-version` (or of the
+  new `php-version` input of `upload-altervista-reusable.yml`), and the `SPACE_PHP_HANDLER` repository variable is now
+  optional.
 - `och:doctor` warns, in production, when the emails are not sent (`MAIL_MAILER` is `log` or `array`) or are still sent
   from `hello@example.com`; the setup guide now sets both in the minimal configuration
   ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
