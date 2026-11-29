@@ -73,3 +73,7 @@ Per registrare un'assegnazione con date diverse (es. quando ricopi il registro c
 **Nuovo** e indica il territorio, l'assegnatario, la **Data inizio** e, se già riconsegnato, la **Data fine** (nessuna
 delle due può essere nel futuro). Valgono gli stessi controlli: un territorio non può avere due assegnazioni in corso e
 non si possono usare campagne terminate.
+
+> ℹ️ **Nota:** l'elenco **Territorio** propone solo i territori che al momento non sono assegnati, anche quando
+> l'assegnazione che stai registrando ha una **Data fine**. Ricopia quindi lo storico di un territorio prima di
+> assegnarlo; se è già assegnato, le sue assegnazioni passate si possono registrare solo dopo la riconsegna.

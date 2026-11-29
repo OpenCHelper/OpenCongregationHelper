@@ -72,3 +72,7 @@ To record an assignment with different dates (e.g. when copying the paper regist
 **New assignment** and fill in the territory, the assignee, the **Start Date** and, if already returned, the
 **End Date** (neither can be in the future). The same checks apply: a territory cannot have two assignments in
 progress, and terminated campaigns cannot be used.
+
+> ℹ️ **Note:** the **Territory** list only offers the territories that are not currently out, even when the assignment
+> you are recording has an **End Date**. So copy the history of a territory before assigning it; if it is already out,
+> its past assignments can be recorded only once it has been returned.
