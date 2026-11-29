@@ -9,6 +9,11 @@ name: Create release
 # A manual run with `overwrite` also updates the existing releases (title, notes and
 # pre-release flag) from the current CHANGELOG, e.g. after fixing the entries of a version:
 # they are edited in place, so their URL, assets and publication date do not change.
+#
+# Every release created gets the application ready to upload to a server (`OpenCongregationHelper.zip` and
+# `OpenCongregationHelper.tar.gz`): the production Composer packages and the built front-end assets, without the files
+# only needed to develop, build or test it (those of `.git-ftp-ignore`, as for the deployments). A manual run with
+# `attach-archives` also adds them to the existing releases that have none.
 on:
   push:
     tags:
@@ -19,9 +24,13 @@ on:
         description: Also update the existing releases (title, notes and pre-release flag), instead of skipping them
         type: boolean
         default: false
+      attach-archives:
+        description: Also build and attach the archives of the application to the existing releases missing them
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 # Never create the same release twice in parallel
 concurrency:
@@ -31,6 +40,10 @@ concurrency:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Creating and editing the releases
+    outputs:
+      archive-tags: ${{ steps.create.outputs.archive-tags }}
 
     steps:
       - name: Checkout code
@@ -39,8 +52,10 @@ jobs:
           fetch-depth: 0 # The CHANGELOG of every tag is needed
 
       - name: Create missing releases
+        id: create
         env:
           OVERWRITE: ${{ inputs.overwrite || false }}
+          ATTACH_ARCHIVES: ${{ inputs.attach-archives || false }}
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           PUSHED_TAG: ${{ github.ref_name }}
@@ -53,9 +68,16 @@ jobs:
             tags=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=v:refname)
           fi
 
+          # Tags whose release gets the archives of the application (see the `archive` job)
+          archive_tags=()
+
           for tag in $tags; do
             exists=false
             if gh release view "$tag" > /dev/null 2>&1; then
+              if [ "$ATTACH_ARCHIVES" = "true" ] \
+                && ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx 'OpenCongregationHelper.zip'; then
+                archive_tags+=("$tag")
+              fi
               if [ "$OVERWRITE" != "true" ]; then
                 echo "::notice::Release $tag already exists, skipping"
                 continue
@@ -99,5 +121,78 @@ jobs:
             else
               gh release create "$tag" --verify-tag --title "$tag" --prerelease="$prerelease" --notes-file release-notes.md
               echo "::notice::Created release $tag"
+              archive_tags+=("$tag")
             fi
           done
+
+          echo "archive-tags=$(printf '%s\n' "${archive_tags[@]}" | jq -R . | jq -sc 'map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+
+  # The application of each tag, ready to upload to a server, built like the deployments (`build-application`) and
+  # packed like them (`deploy.sh create-archive`), with the tools of this run: those of older tags may lack them
+  archive:
+    needs: create-release
+    if: needs.create-release.outputs.archive-tags != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # Attaching the archives to the release
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.create-release.outputs.archive-tags) }}
+
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ matrix.tag }}
+          persist-credentials: false
+
+      # Always left out of the archives by `deploy.sh`
+      - name: Checkout the build tools
+        uses: actions/checkout@v7
+        with:
+          path: .ftp-archive-deploy-source
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Build application
+        uses: ./.ftp-archive-deploy-source/.github/actions/build-application
+
+      - name: Create the archives
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          archives="${RUNNER_TEMP}/archives"
+          mkdir -p "$archives"
+          zip_archive="${archives}/OpenCongregationHelper.zip"
+
+          exclude_args=(--exclude .env)
+          if [ -f .git-ftp-ignore ]; then
+            exclude_args+=(--exclude-from .git-ftp-ignore)
+          fi
+          .ftp-archive-deploy-source/.github/actions/ftp-archive-deploy/deploy.sh "${exclude_args[@]}" \
+            create-archive "$zip_archive"
+
+          # The starting point of the `.env` file, left out of the deployments (`.env.*`)
+          zip -q "$zip_archive" .env.example
+
+          # The same files, unpacked from the zip: both archives hold the files at their root
+          contents="${RUNNER_TEMP}/contents"
+          mkdir -p "$contents"
+          unzip -q "$zip_archive" -d "$contents"
+          tar -czf "${archives}/OpenCongregationHelper.tar.gz" -C "$contents" .
+
+          echo "Archives of ${TAG}: $(unzip -Z1 "$zip_archive" | wc -l) files"
+          ls -lh "$archives"
+
+      - name: Attach the archives to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ matrix.tag }}
+        run: |
+          gh release upload "$TAG" --clobber \
+            "${RUNNER_TEMP}/archives/OpenCongregationHelper.zip" \
+            "${RUNNER_TEMP}/archives/OpenCongregationHelper.tar.gz"
+          echo "::notice::Attached the archives to release $TAG"
