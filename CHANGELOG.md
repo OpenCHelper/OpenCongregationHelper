@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **User guide**: the Setup guide lists the PHP extensions that the setup wizard and `och:doctor` require, with
   SQLite always needed, instead of a partial list that also asked for `gd`.
 - **Setup guide**: hosts without a shell are told to call the scheduled jobs endpoint every minute, not every hour,
-  which could skip the weekly reminders and the renewal of the publications.
+  which could skip the weekly reminders and the renewal of the publications
+  ([#124](https://github.com/OpenCHelper/OpenCongregationHelper/pull/124)).
 
 ## [1.0.0-rc1] - 2026-11-27
 
