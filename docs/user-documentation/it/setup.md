@@ -2,18 +2,24 @@
 type: documentation
 icon: heroicon-o-wrench-screwdriver
 title: Guida al setup
-order: 0
+order: -1
 ---
 
 Questa pagina è rivolta a chi **installa e gestisce** l'applicazione. Se devi solo usarla, parti dalla sezione
-**Nozioni di base**.
+**Nozioni di base**. Come fare il backup di un'installazione e ripristinarla è spiegato in
+[Backup e ripristino](backup).
 
 ## Requisiti
 
-- PHP 8.2 o maggiore, con le estensioni `pdo_mysql` (o `pdo_sqlite`), `gd`, `intl` e `zip`;
+- PHP 8.2 o maggiore, con le estensioni `ctype`, `curl`, `date`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `intl`,
+  `json`, `libxml`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_sqlite`, `session`, `sodium`, `sqlite3`, `tokenizer`,
+  `xml`, `xmlreader` e `zip`, più `pdo_mysql` per MySQL/MariaDB (la configurazione guidata e `och:doctor` segnalano
+  quelle mancanti). Il supporto a SQLite (`pdo_sqlite` e `sqlite3`) serve sempre, anche con MySQL, perché la guida
+  dell'app viene letta tramite SQLite;
 - un database MySQL/MariaDB (funziona anche SQLite, utile soprattutto in sviluppo);
-- Node.js, solo per compilare gli asset del frontend (`npm run build`);
-- un modo per inviare email (la funzione nativa `mail()` di PHP è supportata senza configurazioni aggiuntive).
+- Node.js, solo per compilare gli asset del frontend (`npm run build`) quando si installa dal codice sorgente;
+- un modo per inviare email: la funzione nativa `mail()` di PHP funziona senza altre impostazioni, una volta impostato
+  `MAIL_MAILER` a `failover` (vedi [Configurazione](#configurazione)).
 
 L'applicazione funziona anche su hosting condivisi senza accesso alla shell (es. Altervista): vedi
 [Attività pianificate ed email](#attività-pianificate-ed-email).
@@ -46,6 +52,10 @@ DB_USERNAME=my_database_username
 DB_PASSWORD=my_database_password
 DB_ENGINE=InnoDB
 
+# Come vengono inviate le email (failover: la funzione mail() di PHP) e il mittente
+MAIL_MAILER=failover
+MAIL_FROM_ADDRESS="noreply@och-instance.example.com"
+
 # Questo sarà l'utente root
 INITIAL_ROOT_USERNAME="Root User"
 INITIAL_ROOT_USERMAIL="root@example.com"
@@ -69,7 +79,7 @@ precedente.
 | `TRUSTED_PROXIES` | Indirizzi (o intervalli CIDR, separati da virgole) dei reverse proxy davanti all'applicazione, di cui ci si fida per le intestazioni `X-Forwarded-For` e `X-Forwarded-Proto`. Predefinito: `*` (qualsiasi peer, necessario quando l'indirizzo del proxy non è noto, es. su Altervista); lasciala vuota quando l'applicazione è raggiunta direttamente, senza proxy. |
 | `INITIAL_ROOT_USERNAME`, `INITIAL_ROOT_USERMAIL`, `INITIAL_ROOT_PASSWORD` | Nome (nome e cognome separati da uno spazio), email e password dell'utente **root**, creato da `och:install` quando il database non ha ancora utenti. La password segue le stesse regole delle password scelte dagli utenti (vedi `PASSWORD_LEAK_CHECK`): `och:install` e `och:recover-root` rifiutano una password che non le rispetta, oppure ne chiedono un'altra se eseguiti da terminale. |
 | `PASSWORD_LEAK_CHECK` | Quando `APP_ENV` è `production`, le password devono avere almeno 12 caratteri (8 altrove). Se è `true`, non devono nemmeno comparire in fughe di dati note: vengono verificate con [Have I Been Pwned](https://haveibeenpwned.com/Passwords), inviando ad `api.pwnedpasswords.com` solo i primi 5 caratteri del loro hash SHA-1. Se il servizio non risponde entro 5 secondi la password viene accettata. Predefinito: `true` in produzione (impostala a `false` sui server che non possono raggiungere il servizio) e `false` altrove. I super amministratori possono cambiarla dalle [impostazioni di sicurezza](administration/settings#sicurezza). |
-| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Come vengono inviate le email. `failover` prova prima la funzione nativa `mail()` di PHP e in caso di errore scrive l'email nel log. |
+| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Come vengono inviate le email. `failover` prova prima la funzione nativa `mail()` di PHP e in caso di errore scrive l'email nel log; `smtp` usa `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD` di un server SMTP. Se non impostati, `MAIL_MAILER` è `log` (le email, inviti e reimpostazioni della password compresi, vengono solo scritte nel file di log, mai inviate) e `MAIL_FROM_ADDRESS` è `hello@example.com`: in produzione, `och:doctor` li segnala entrambi. |
 | `QUEUE_CONNECTION` | `database` (consigliato in produzione) o `sync` (le email vengono inviate subito, durante la richiesta). |
 | `SETUP_TOKEN` | Apre la [configurazione guidata](#dal-browser) finché l'applicazione non è installata. Scegli un valore casuale e lungo: la configurazione guidata lo rimuove dal file `.env` una volta installata. |
 | `SETUP_WIZARD` | `false` disattiva la configurazione guidata, es. per le installazioni fatte dal terminale. Predefinito: `true`. |
@@ -81,11 +91,45 @@ precedente.
 
 ## Installazione
 
+### Ottenere i file
+
+Ogni [release](https://github.com/OpenCHelper/OpenCongregationHelper/releases) include l'applicazione pronta da
+caricare, come `OpenCongregationHelper.zip` o `OpenCongregationHelper.tar.gz` (gli stessi file): le dipendenze PHP
+sono installate e gli asset del frontend compilati, quindi non servono né Composer né Node.js. Estraila nella
+cartella del sito (i suoi file sono nella radice dell'archivio), ad esempio caricandola tramite FTP o il file manager
+dell'hosting ed estraendola lì.
+
+Per prepararla da te, invece, dal codice sorgente della release (ad esempio sul tuo computer, per poi caricare il
+risultato), installa le dipendenze PHP e compila gli asset del frontend:
+
+```shell
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+```
+
+La cartella `node_modules/` non serve sul server.
+
+### Server web
+
+La **document root** del sito deve essere la cartella `public/`: solo i suoi file devono essere raggiungibili dal web,
+mentre `.env` e `storage/` non devono esserlo.
+
+Se l'hosting non permette di cambiarla (come su Altervista), metti comunque l'applicazione nella cartella del sito: il
+suo `.htaccess` principale manda ogni richiesta a `public/`. Serve Apache con `mod_rewrite`; senza, il `.htaccess`
+blocca ogni richiesta, così che `.env` e gli altri file non vengano mai serviti. Gli altri server web (es. nginx)
+devono puntare la document root a `public/`.
+
+Su **Altervista**, con l'applicazione nella cartella del sito, aggiungi anche la riga `AddHandler av-php82 .php`
+all'inizio del `.htaccess` principale: fa eseguire l'applicazione con PHP 8.2 (`av-php83` per la 8.3, e così via).
+Aggiungila solo lì: su ogni altro hosting il server invierebbe i file PHP come testo invece di eseguirli. I
+[workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) per Altervista la aggiungono da
+soli.
+
 ### Dal browser
 
 ![La configurazione guidata, dal token di configurazione all'app installata](/docs/user-documentation/it/assets/setup-wizard.gif)
 
-Una volta caricati i file sul server (con le dipendenze PHP e gli asset del frontend), aggiungi un `SETUP_TOKEN` a tua
+Una volta caricati i file sul server (vedi [Ottenere i file](#ottenere-i-file)), aggiungi un `SETUP_TOKEN` a tua
 scelta nel file `.env`, poi apri l'applicazione: finché non è installata, ogni pagina apre la **configurazione
 guidata** (`/setup`), che chiede il token e poi:
 
@@ -120,7 +164,8 @@ solo come aggiungerne uno, così che nessun altro possa installare l'applicazion
 
 ### Dal terminale
 
-1. Installa le dipendenze PHP e compila gli asset del frontend:
+1. Installa le dipendenze PHP e compila gli asset del frontend (non serve con l'archivio di una release, vedi
+   [Ottenere i file](#ottenere-i-file)):
 
     ```shell
     composer install --no-dev --optimize-autoloader
@@ -155,7 +200,12 @@ solo come aggiungerne uno, così che nessun altro possa installare l'applicazion
 
 ## Aggiornamento
 
-Sostituisci i file con quelli della nuova versione (mantenendo `.env` e `storage/`), poi esegui:
+> ⚠️ **Prima di aggiornare**, fai il backup del database, del file `.env` e della cartella `storage/` (vedi
+> [Backup e ripristino](backup)): se l'aggiornamento non riesce, potrai tornare alla versione precedente.
+
+Sostituisci i file con quelli della nuova versione (vedi [Ottenere i file](#ottenere-i-file)), mantenendo `.env` e
+`storage/` (su Altervista, aggiungi di nuovo la riga `AddHandler` al nuovo `.htaccess` principale, vedi
+[Server web](#server-web)), poi esegui:
 
 ```shell
 php artisan och:post-deploy
@@ -178,7 +228,8 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
 
 - **`php artisan och:doctor`** controlla la configurazione (chiave e URL dell'applicazione, HTTPS, database e
   migrazioni, collegamento dello storage, chiavi degli assistenti IA, utente root e la sua autenticazione a due fattori,
-  super amministratori, email, notifiche push, endpoint per il cron, un `SETUP_TOKEN` rimasto dopo l'installazione) e
+  super amministratori, email (in produzione anche un mailer che non invia nulla, `log` o `array`, e il mittente
+  `hello@example.com`), notifiche push, endpoint per il cron, un `SETUP_TOKEN` rimasto dopo l'installazione) e
   indica cosa fare per ogni problema. Non modifica nulla, quindi può essere eseguito in qualsiasi momento. La
   [configurazione guidata](#dal-browser) controlla il server allo stesso modo.
 - **`php artisan och:recover-root`** restituisce l'accesso all'utente root (quello attuale, anche dopo una
@@ -202,14 +253,32 @@ tempo e una giornaliera rinnova le pubblicazioni periodiche. Richiedono qualcosa
   che chiami questi endpoint, raggiungibili sotto il percorso `/api/artisan` di `APP_URL`:
 
     ```shell
-    # Elabora la coda (es. ogni 5 minuti)
-    curl -X POST -H "X-Cron-Token: <il tuo token>" https://och-instance.example.com/api/artisan/queue/process
+    # Elabora la coda (ogni minuto)
+    curl -X POST -H "X-Cron-Token: <il tuo token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10&maxTime=25"
 
-    # Esegue le attività pianificate (es. ogni ora)
+    # Esegue le attività pianificate (ogni minuto)
     curl -X POST -H "X-Cron-Token: <il tuo token>" https://och-instance.example.com/api/artisan/schedule/process
     ```
 
+  Chiama l'endpoint delle attività pianificate ogni minuto, come la riga del crontab qui sopra: ogni chiamata esegue
+  solo le attività previste in quel minuto (i promemoria settimanali al giorno e all'ora scelti nelle impostazioni, il
+  rinnovo alle 9:00), quindi con chiamate meno frequenti possono essere saltate senza alcun errore.
+
   Gli endpoint hanno un limite di 10 richieste al minuto.
+
+  Ogni chiamata all'endpoint della coda elabora al massimo `maxJobs` lavori, poi si ferma (si ferma anche appena la coda
+  è vuota): chiamalo ogni minuto con `maxJobs=10`, altrimenti una notifica a molti utenti impiega ore a essere inviata.
+  Tieni `maxTime` sotto il limite di tempo di esecuzione PHP del tuo hosting (`max_execution_time`, spesso 30 secondi):
+  se PHP interrompe la chiamata durante un lavoro, quel lavoro (es. un'email di notifica) viene segnato come fallito.
+  Accetta questi parametri, nella query string (come sopra) o nel corpo della richiesta:
+
+  | Parametro | Predefinito | Valori ammessi | Significato |
+  |-----------|-------------|----------------|-------------|
+  | `maxJobs` | 1 | 1–10 | Lavori elaborati da ogni chiamata. |
+  | `maxTime` | 60 | 1–120 | Secondi dopo i quali la chiamata smette di elaborare lavori. |
+  | `tries` | 1 | 1–5 | Tentativi per ogni lavoro prima che venga segnato come fallito. |
+
+  Un valore fuori da questi limiti viene rifiutato (HTTP 400).
 
 ## Notifiche push
 

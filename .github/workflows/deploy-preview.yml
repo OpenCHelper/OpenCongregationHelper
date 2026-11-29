@@ -19,7 +19,8 @@ name: Deploy (PR previews)
 #   - optional secrets: DB_DATABASE, DB_USERNAME, DB_PASSWORD (its database, by default the one of the Altervista
 #     account: `my_<FTP username>`, user `<FTP username>`, no password);
 #   - optional variables: ROOT_EMAIL (default: root@example.com), MAX_PREVIEWS (live previews, default: 5).
-# Repository variables: SPACE_DEFAULT_ENVIRONMENT, SPACE_PHP_HANDLER (the router of the space, shared with TEST).
+# Repository variables: SPACE_DEFAULT_ENVIRONMENT (the router of the space, shared with TEST) and, optionally,
+# SPACE_PHP_HANDLER (its PHP handler, by default `av-php<major><minor>` from the `.php-version` file of the PR).
 #
 # Which PRs get a preview: the `PREVIEW_MODE` repository variable sets the default, the labels of each PR override it.
 #   - `opt-out` (default): every PR, unless it has the opt-out label;
@@ -356,9 +357,20 @@ jobs:
           SPACE_PHP_HANDLER: ${{ vars.SPACE_PHP_HANDLER }}
         run: |
           # Shared with the other workflows deploying to the space: the same settings for all of them
-          if [[ -z "$SPACE_DEFAULT_ENVIRONMENT" ]] || [[ -z "$SPACE_PHP_HANDLER" ]]; then
-            echo "::error::Set the SPACE_DEFAULT_ENVIRONMENT (e.g. test) and SPACE_PHP_HANDLER (e.g. av-php82) repository variables: see the README."
+          if [[ -z "$SPACE_DEFAULT_ENVIRONMENT" ]]; then
+            echo "::error::Set the SPACE_DEFAULT_ENVIRONMENT (e.g. test) repository variable: see the README."
             exit 1
+          fi
+
+          # Altervista picks the PHP version from the `AddHandler` line of the router, by default the one of the PR
+          php_handler="$SPACE_PHP_HANDLER"
+          if [[ -z "$php_handler" ]]; then
+            version="$(tr -d '[:space:]' < .php-version 2>/dev/null || true)"
+            if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
+              echo "::error::Invalid or missing PHP version in .php-version: '${version}' (or set SPACE_PHP_HANDLER)."
+              exit 1
+            fi
+            php_handler="av-php${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
           fi
 
           action_dir=.ftp-archive-deploy-source/.github/actions/ftp-archive-deploy
@@ -370,7 +382,7 @@ jobs:
 
           "${action_dir}/deploy.sh" --base-url "https://${SITE}" \
             --ftp-hostname "$FTP_SERVER" --ftp-username "$FTP_USERNAME" --ftp-password "$FTP_PASSWORD" \
-            --default-environment "$SPACE_DEFAULT_ENVIRONMENT" --php-handler "$SPACE_PHP_HANDLER" --previews \
+            --default-environment "$SPACE_DEFAULT_ENVIRONMENT" --php-handler "$php_handler" --previews \
             install-router
 
       - name: Check the server and the number of previews

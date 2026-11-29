@@ -8,7 +8,7 @@ order: 3
 Se hai ricevuto un account per vedere i tuoi territori, ecco cosa ti serve sapere. A seconda dei permessi concessi dalla
 tua congregazione, alcune voci del menu potrebbero non esserci.
 
-![L'applicazione vista da un proclamatore](/docs/user-documentation/it/administration/assets/impersonation.webp)
+![L'applicazione vista da un proclamatore](/docs/user-documentation/it/guides/assets/publisher-view.webp)
 
 ## Trovare i tuoi territori
 

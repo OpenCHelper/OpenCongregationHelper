@@ -8,7 +8,7 @@ privately, never in a public issue, pull request or discussion.
 Open a report from the [Security tab](https://github.com/OpenCHelper/OpenCongregationHelper/security/advisories/new)
 of the repository, describing:
 
-- what the vulnerability allows (e.g. reading the territories of another congregation, signing in as another user);
+- what the vulnerability allows (e.g. reading personal data without the permission for it, signing in as another user);
 - the steps to reproduce it, on a local installation or on the
   [public demo](https://github.com/OpenCHelper/OpenCongregationHelper#demo) (never on a real installation);
 - the version where you found it.

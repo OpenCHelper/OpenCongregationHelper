@@ -375,7 +375,6 @@ class TerritoryResource extends Resource implements HasKnowledgeBase
                                             ->image()
                                             // Not SVG, which can carry scripts run when the image is opened
                                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                                            ->panelLayout('integrated')
                                             ->imageEditor()
                                             ->openable()
                                             ->downloadable()

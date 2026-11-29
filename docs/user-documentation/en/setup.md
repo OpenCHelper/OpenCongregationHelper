@@ -2,18 +2,24 @@
 type: documentation
 icon: heroicon-o-wrench-screwdriver
 title: Setup guide
-order: 0
+order: -1
 ---
 
 This page is meant for whoever **installs and maintains** the application. If you only need to use it, start from the
-**Basics** section.
+**Basics** section. How to back up an installation and restore it is explained in
+[Backup and restore](backup).
 
 ## Requirements
 
-- PHP 8.2 or newer, with the `pdo_mysql` (or `pdo_sqlite`), `gd`, `intl` and `zip` extensions;
+- PHP 8.2 or newer, with the `ctype`, `curl`, `date`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `intl`, `json`,
+  `libxml`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_sqlite`, `session`, `sodium`, `sqlite3`, `tokenizer`, `xml`,
+  `xmlreader` and `zip` extensions, plus `pdo_mysql` for MySQL/MariaDB (the setup wizard and `och:doctor` report the
+  missing ones). SQLite support (`pdo_sqlite` and `sqlite3`) is always needed, even with MySQL, since the in-app guide
+  is read through SQLite;
 - a MySQL/MariaDB database (SQLite works too, mostly for local development);
-- Node.js, only to build the frontend assets (`npm run build`);
-- a way to send emails (the native PHP `mail()` function is supported out of the box).
+- Node.js, only to build the frontend assets (`npm run build`) when installing from the source code;
+- a way to send emails: the native PHP `mail()` function works without other settings, once `MAIL_MAILER` is set to
+  `failover` (see [Configuration](#configuration)).
 
 The application also runs on shared hosting without shell access (e.g. Altervista): see
 [Scheduled tasks and emails](#scheduled-tasks-and-emails).
@@ -46,6 +52,10 @@ DB_USERNAME=my_database_username
 DB_PASSWORD=my_database_password
 DB_ENGINE=InnoDB
 
+# How emails are sent (failover: the PHP mail() function) and their sender
+MAIL_MAILER=failover
+MAIL_FROM_ADDRESS="noreply@och-instance.example.com"
+
 # This will be the root user
 INITIAL_ROOT_USERNAME="Root User"
 INITIAL_ROOT_USERMAIL="root@example.com"
@@ -68,7 +78,7 @@ changing them in `.env`, or the settings not changed from those pages keep the p
 | `TRUSTED_PROXIES` | Addresses (or CIDR ranges, comma-separated) of the reverse proxies in front of the application, whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are trusted. Defaults to `*` (any peer, needed when the address of the proxy is not known, e.g. on Altervista); leave it empty when the application is reached directly, without a proxy. |
 | `INITIAL_ROOT_USERNAME`, `INITIAL_ROOT_USERMAIL`, `INITIAL_ROOT_PASSWORD` | Name (first and last name separated by a space), email and password of the **root** user, created by `och:install` while the database has no users. The password follows the same rules as the passwords chosen by the users (see `PASSWORD_LEAK_CHECK`): `och:install` and `och:recover-root` refuse one that breaks them, or ask for another one when run from a terminal. |
 | `PASSWORD_LEAK_CHECK` | When `APP_ENV` is `production`, the passwords need at least 12 characters (8 elsewhere). When this is `true`, they must not appear in a known data leak either: they are checked with [Have I Been Pwned](https://haveibeenpwned.com/Passwords), by sending only the first 5 characters of their SHA-1 hash to `api.pwnedpasswords.com`. If the service does not answer within 5 seconds the password is accepted. Defaults to `true` in production (set it to `false` on servers that cannot reach the service) and to `false` elsewhere. The super administrators can change it from the [Security settings](administration/settings#security). |
-| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | How emails are sent. `failover` tries the native PHP `mail()` function first and falls back to the log. |
+| `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | How emails are sent. `failover` tries the native PHP `mail()` function first and falls back to the log; `smtp` uses the `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD` of an SMTP server. When not set, `MAIL_MAILER` is `log` (the emails, invitations and password resets included, are only written to the log file, never sent) and `MAIL_FROM_ADDRESS` is `hello@example.com`: in production, `och:doctor` warns about both. |
 | `QUEUE_CONNECTION` | `database` (recommended in production) or `sync` (emails are sent immediately, during the request). |
 | `SETUP_TOKEN` | Opens the [setup wizard](#from-the-browser) while the application is not installed. Choose a long random value: the wizard removes it from `.env` once installed. |
 | `SETUP_WIZARD` | `false` turns the setup wizard off, e.g. for the installations set up from the terminal. Defaults to `true`. |
@@ -80,11 +90,45 @@ changing them in `.env`, or the settings not changed from those pages keep the p
 
 ## Installation
 
+### Getting the files
+
+Each [release](https://github.com/OpenCHelper/OpenCongregationHelper/releases) comes with the application ready to
+upload, as `OpenCongregationHelper.zip` or `OpenCongregationHelper.tar.gz` (the same files): the PHP dependencies are
+installed and the frontend assets built, so it needs neither Composer nor Node.js. Unpack it in the folder of the site
+(its files are at the root of the archive), for example by uploading it through FTP or the file manager of the hosting
+and unpacking it there.
+
+To build it yourself instead, from the source code of the release (for example on your computer, then upload the
+result), install the PHP dependencies and build the frontend assets:
+
+```shell
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+```
+
+The `node_modules/` folder is not needed on the server.
+
+### Web server
+
+The **document root** of the site must be the `public/` folder: only its files are meant to be reached from the web,
+while `.env` and `storage/` must not.
+
+If the hosting does not let you change it (as on Altervista), put the application in the folder of the site anyway:
+its root `.htaccess` sends every request to `public/`. This needs Apache with `mod_rewrite`; without it, the
+`.htaccess` blocks every request, so that `.env` and the other files are never served. Other web servers (e.g. nginx)
+must point the document root to `public/`.
+
+On **Altervista**, with the application in the folder of the site, also add the line `AddHandler av-php82 .php` at
+the top of the root `.htaccess`: it runs the application with PHP 8.2 (`av-php83` for 8.3, and so on). Add it only
+there: on any other hosting the server would send the PHP files as plain text instead of running them. The
+[deployment workflows](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) for Altervista add it on their
+own.
+
 ### From the browser
 
 ![The setup wizard, from the setup token to the installed app](/docs/user-documentation/en/assets/setup-wizard.gif)
 
-Once the files are on the server (with the PHP dependencies and the frontend assets), add a `SETUP_TOKEN` of your
+Once the files are on the server (see [Getting the files](#getting-the-files)), add a `SETUP_TOKEN` of your
 choice to the `.env` file, then open the application: until it is installed, every page opens the **setup wizard**
 (`/setup`), which asks for the token and then:
 
@@ -117,7 +161,8 @@ one, so that nobody else can install the application first.
 
 ### From the terminal
 
-1. Install the PHP dependencies and build the frontend assets:
+1. Install the PHP dependencies and build the frontend assets (not needed with the archive of a release, see
+   [Getting the files](#getting-the-files)):
 
     ```shell
     composer install --no-dev --optimize-autoloader
@@ -152,7 +197,12 @@ one, so that nobody else can install the application first.
 
 ## Updating
 
-Replace the files with the ones of the new version (keeping `.env` and `storage/`), then run:
+> ⚠️ **Before updating**, back up the database, the `.env` file and the `storage/` folder (see
+> [Backup and restore](backup)): if the update fails, you can go back to the previous version.
+
+Replace the files with the ones of the new version (see [Getting the files](#getting-the-files)), keeping `.env`
+and `storage/` (on Altervista, add the `AddHandler` line to the new root `.htaccess` again, see
+[Web server](#web-server)), then run:
 
 ```shell
 php artisan och:post-deploy
@@ -174,7 +224,8 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
 ## Troubleshooting
 
 - **`php artisan och:doctor`** checks the configuration (application key and URL, HTTPS, database and migrations,
-  storage link, keys of the AI assistants, root user and its two-factor authentication, super administrators, emails,
+  storage link, keys of the AI assistants, root user and its two-factor authentication, super administrators, emails
+  (in production also a mailer that sends nothing, `log` or `array`, and the `hello@example.com` sender),
   push notifications, cron endpoints, a `SETUP_TOKEN` left after the installation) and tells what to do about each
   problem. It changes nothing, so it can run any time. The [setup wizard](#from-the-browser) checks the server the same
   way.
@@ -197,14 +248,32 @@ a daily one renews the regular publications. They need something that runs perio
   these endpoints, which are served under the `/api/artisan` path of `APP_URL`:
 
     ```shell
-    # Process the queue (e.g. every 5 minutes)
-    curl -X POST -H "X-Cron-Token: <your token>" https://och-instance.example.com/api/artisan/queue/process
+    # Process the queue (every minute)
+    curl -X POST -H "X-Cron-Token: <your token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10&maxTime=25"
 
-    # Run the scheduled jobs (e.g. every hour)
+    # Run the scheduled jobs (every minute)
     curl -X POST -H "X-Cron-Token: <your token>" https://och-instance.example.com/api/artisan/schedule/process
     ```
 
+  Call the scheduled jobs endpoint every minute, like the crontab line above: each call runs only the jobs due in
+  that minute (the weekly reminders at the day and time chosen in the settings, the renewal at 9:00), so with less
+  frequent calls they can be skipped without any error.
+
   The endpoints are rate limited (10 requests per minute).
+
+  Each call to the queue endpoint processes at most `maxJobs` jobs, then stops (it also stops as soon as the queue is
+  empty): call it every minute with `maxJobs=10`, otherwise a notification to many users takes hours to be sent. Keep
+  `maxTime` below the PHP execution time limit of your hosting (`max_execution_time`, often 30 seconds): if PHP stops
+  the call in the middle of a job, that job (e.g. a notification email) is marked as failed. It takes these parameters,
+  in the query string (as above) or in the body of the request:
+
+  | Parameter | Default | Allowed values | Meaning |
+  |-----------|---------|----------------|---------|
+  | `maxJobs` | 1 | 1–10 | Jobs processed by each call. |
+  | `maxTime` | 60 | 1–120 | Seconds after which the call stops processing jobs. |
+  | `tries` | 1 | 1–5 | Attempts for each job before it is marked as failed. |
+
+  A value outside these limits is refused (HTTP 400).
 
 ## Push notifications
 

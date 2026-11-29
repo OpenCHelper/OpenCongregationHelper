@@ -1,6 +1,6 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { appURL } from '../../playwright.config';
-import { test, expect, logIn, uniqueName, users } from './support/fixtures';
+import { test, expect, logIn, uniqueName, useOwnAddress, users } from './support/fixtures';
 import { php } from './support/artisan';
 import { confirmModal, expectNotification, field, labelled, modal, row, rowAction, searchTable, settle, visit } from './support/filament';
 import { lastMailTo, linkInLastMailTo } from './support/mail';
@@ -166,6 +166,8 @@ test.describe('Creating users', () => {
 
         // The invited user, in a browser of their own
         const invitedPage = await (await browser.newContext({ baseURL: appURL })).newPage();
+        // The form allows 2 attempts a minute per address: from 127.0.0.1, other tests may have used them
+        await useOwnAddress(invitedPage);
         await invitedPage.goto(invitation);
         await expect(invitedPage.getByRole('heading', { name: 'Choose your password' })).toBeVisible();
         const password = 'Invited-Password-2026!';
@@ -183,6 +185,7 @@ test.describe('Creating users', () => {
 
         // The invitation was used
         const laterPage = await (await browser.newContext({ baseURL: appURL })).newPage();
+        await useOwnAddress(laterPage);
         await laterPage.goto(invitation);
         await field(laterPage, 'Password').fill('Another-Password-2026!');
         await field(laterPage, 'Confirm password').fill('Another-Password-2026!');
