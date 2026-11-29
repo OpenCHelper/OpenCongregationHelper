@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **User guide**: the screenshots that showed an older version of the application (old name and menu, removed
   buttons and fields) match the current one again, in English and Italian, and the guide for publishers has a
   screenshot of what a publisher sees ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
+- **User guide**: the Roles and permissions page names the resources as the role form does (e.g. *Assignment*,
+  *Zone*, *Publisher Receiving Publications*), and its Italian version no longer mixes in English names.
 
 ## [1.0.0-rc1] - 2026-11-27
 
