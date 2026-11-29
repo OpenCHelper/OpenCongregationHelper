@@ -33,6 +33,9 @@ jobs:
       # The space may also host the PR previews: each environment has its own folder (see the README), and Nightly is
       # deployed as a single archive unpacked on the server
       environment-folder: nightly
+      # The PHP handler of the router of the space, shared with the PR previews: the SPACE_PHP_HANDLER repository
+      # variable when set, otherwise the one of the PHP version of `.php-version`
+      php-handler: ${{ vars.SPACE_PHP_HANDLER }}
       # Scheduler cron job on cron-job.org, with the CRON_JOB_ORG_API_KEY secret of the Nightly environment: every 5
       # minutes from 8:00 to 22:55 (Rome time) on weekdays. Not worth failing the deployment for (e.g. API rate limit)
       cron-folder: (Nightly)
