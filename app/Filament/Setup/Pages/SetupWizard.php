@@ -763,7 +763,7 @@ class SetupWizard extends Page
                                 View::make('filament.setup.tasks-without-shell')
                                     ->viewData(fn (Get $get): array => [
                                         'schedulerUrl' => $this->applicationUrl().'/api/artisan/schedule/process',
-                                        'queueUrl' => self::chosenQueue($get) === 'sync' ? null : $this->applicationUrl().'/api/artisan/queue/process',
+                                        'queueUrl' => self::chosenQueue($get) === 'sync' ? null : $this->applicationUrl().'/api/artisan/queue/process?maxJobs=10&maxTime=25',
                                         'token' => $this->currentEnvironmentValue('ARTISAN_CRON_TOKEN'),
                                     ]),
                                 // Opt-in: without their secret, the addresses stay off
