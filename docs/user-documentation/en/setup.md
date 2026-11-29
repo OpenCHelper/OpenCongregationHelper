@@ -211,14 +211,28 @@ a daily one renews the regular publications. They need something that runs perio
   these endpoints, which are served under the `/api/artisan` path of `APP_URL`:
 
     ```shell
-    # Process the queue (e.g. every 5 minutes)
-    curl -X POST -H "X-Cron-Token: <your token>" https://och-instance.example.com/api/artisan/queue/process
+    # Process the queue (every minute)
+    curl -X POST -H "X-Cron-Token: <your token>" "https://och-instance.example.com/api/artisan/queue/process?maxJobs=10&maxTime=25"
 
     # Run the scheduled jobs (e.g. every hour)
     curl -X POST -H "X-Cron-Token: <your token>" https://och-instance.example.com/api/artisan/schedule/process
     ```
 
   The endpoints are rate limited (10 requests per minute).
+
+  Each call to the queue endpoint processes at most `maxJobs` jobs, then stops (it also stops as soon as the queue is
+  empty): call it every minute with `maxJobs=10`, otherwise a notification to many users takes hours to be sent. Keep
+  `maxTime` below the PHP execution time limit of your hosting (`max_execution_time`, often 30 seconds): if PHP stops
+  the call in the middle of a job, that job (e.g. a notification email) is marked as failed. It takes these parameters,
+  in the query string (as above) or in the body of the request:
+
+  | Parameter | Default | Allowed values | Meaning |
+  |-----------|---------|----------------|---------|
+  | `maxJobs` | 1 | 1–10 | Jobs processed by each call. |
+  | `maxTime` | 60 | 1–120 | Seconds after which the call stops processing jobs. |
+  | `tries` | 1 | 1–5 | Attempts for each job before it is marked as failed. |
+
+  A value outside these limits is refused (HTTP 400).
 
 ## Push notifications
 

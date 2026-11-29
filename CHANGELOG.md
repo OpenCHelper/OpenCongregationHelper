@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
+  (`?maxJobs=10&maxTime=25`, within a typical PHP time limit), and the installation guide documents the parameters of
+  the queue endpoint and recommends calling it every minute, so that notifications to many users are not sent over hours
+  ([#128](https://github.com/OpenCHelper/OpenCongregationHelper/pull/128)).
 - `och:doctor` warns, in production, when the emails are not sent (`MAIL_MAILER` is `log` or `array`) or are still sent
   from `hello@example.com`; the setup guide now sets both in the minimal configuration
   ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
