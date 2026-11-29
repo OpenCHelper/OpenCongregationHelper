@@ -11,7 +11,7 @@ This guide is for whoever starts using the application for the first time, after
 ## 1. Log in as root
 
 Log in with the root user created during the installation, from the [setup wizard](../setup#from-the-browser) or
-the terminal. Its name, logo and colour, administrators and features can be changed from the
+the terminal. The name, logo and colour of the app, the administrators and the features can be changed from the
 [Settings](../administration/settings) and the [users](../administration/users).
 
 Then open your [profile](../basics/profile) to set your name, your preferred language and an emergency contact.

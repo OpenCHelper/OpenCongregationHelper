@@ -18,7 +18,8 @@ Every page of the application shares the same layout.
 
    A number next to an item points out something to check: next to **Campaigns** (amber) the campaigns ending within
    7 days, next to **Assignments** (red) the territories still out for a campaign that has ended, next to **Requests**
-   (amber) the publication requests still to order or retrieve.
+   (amber) the publication requests still to order or retrieve. The number next to **Tags** is simply how many tags
+   there are.
 2. **Help**: opens the page of this guide that explains the current screen, in a side panel.
 3. **Global search**: searches territories, zones, campaigns and more at once (see below).
 4. **Language**: switches the language of the interface (English, Italian or Spanish).
@@ -35,7 +36,8 @@ Click the search field (or press <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<k
 search looks into:
 
 - **territories**: name, description, zone, notes and tags;
-- **zones**, **campaigns**, **tags**, **roles**, **publications** and **storage places**: name;
+- **zones**, **campaigns**, **roles**, **publications** and **storage places**: name;
+- **tags**: name, slug and type;
 - **posters**: title and code.
 
 You only find what your role allows you to see.
