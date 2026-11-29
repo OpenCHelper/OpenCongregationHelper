@@ -33,6 +33,11 @@ directly in this zone, and view, edit or delete the existing ones.
 The **Tags** filter shows only the zones with the selected tags. The **Deleted records** filter shows the deleted
 zones too, to restore them with **Restore**.
 
+## Deleting a zone
+
+Open a zone and click **Delete**, in its page or while editing it. To delete several zones at once, select them and
+use the **Delete selected** bulk action. The rows of the list do not have a **Delete** button.
+
 > ⚠️ **Warning:** a zone that still contains territories cannot be deleted: move them to another zone or delete them
 > first. To delete a zone permanently (**Force delete**), its deleted territories must also be moved or permanently
 > deleted first.

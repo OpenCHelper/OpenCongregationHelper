@@ -20,6 +20,13 @@ La home page dell'applicazione descrive il progetto e contiene tre link: **Guida
 
 ![Pagina di accesso](/docs/user-documentation/it/basics/assets/login.webp)
 
+Dopo 10 tentativi falliti con lo stesso indirizzo email in 15 minuti, devi aspettare prima di riprovare, qualunque
+dispositivo usi.
+
+Se gli amministratori richiedono la conferma dell'indirizzo email (vedi
+[Impostazioni](../administration/settings#sicurezza)) e il tuo non è ancora confermato, dopo l'accesso ti viene chiesto
+di confermarlo, dal link ricevuto via email, prima di poter aprire qualsiasi pagina.
+
 > ℹ️ **Nota:** gli account vengono creati da un amministratore: non è possibile registrarsi da soli. Quando ti viene dato
 > l'accesso, ricevi un'email: clicca **Scegli la password** per scegliere la tua password. Se non hai un account,
 > chiedilo a chi gestisce i territori nella tua congregazione.

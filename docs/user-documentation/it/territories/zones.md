@@ -34,6 +34,11 @@ direttamente in questa zona, e visualizzare, modificare o eliminare quelli esist
 Il filtro **Tag** mostra solo le zone con i tag selezionati. Il filtro **Record eliminati** mostra anche le zone
 eliminate, per ripristinarle con **Ripristina**.
 
+## Eliminare una zona
+
+Apri una zona e clicca **Elimina**, nella sua pagina o mentre la modifichi. Per eliminare più zone insieme,
+selezionale e usa l'azione di massa **Elimina selezionati**. Le righe dell'elenco non hanno un pulsante **Elimina**.
+
 > ⚠️ **Attenzione:** una zona che contiene ancora dei territori non può essere eliminata: prima spostali in
 > un'altra zona o eliminali. Per eliminare una zona definitivamente (**Forza eliminazione**), anche i suoi territori
 > eliminati devono prima essere spostati o eliminati definitivamente.
