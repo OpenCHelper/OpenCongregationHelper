@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `och:doctor` warns, in production, when the emails are not sent (`MAIL_MAILER` is `log` or `array`) or are still sent
+  from `hello@example.com`; the setup guide now sets both in the minimal configuration
+  ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
+
 ### Fixed
 
 - **User guide**: the Setup guide lists the PHP extensions that the setup wizard and `och:doctor` require, with
