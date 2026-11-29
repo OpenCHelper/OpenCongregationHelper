@@ -61,7 +61,7 @@ on:
           PHP version (`<major>.<minor>`) Altervista runs the application with, through the `AddHandler av-php<major><minor>
           .php` line written in the root `.htaccess` (of the application installed in the root of its space, or of the
           router of the space, see `environment-folder`). Empty for the one of the `.php-version` file of the code
-          deployed.
+          deployed, or 8.2 when it has none.
         required: false
         default: ""
         type: string
@@ -185,8 +185,13 @@ jobs:
           if [[ -z "$version" ]] && [[ -f .php-version ]]; then
             version="$(tr -d '[:space:]' < .php-version)"
           fi
+          # The oldest releases have no `.php-version`: they all run on PHP 8.2
+          if [[ -z "$version" ]]; then
+            echo "::warning::No PHP version given and no .php-version file: using PHP 8.2 (av-php82)."
+            version="8.2"
+          fi
           if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
-            echo "::error::Invalid or missing PHP version: '${version}' (set the php-version input or the .php-version file)."
+            echo "::error::Invalid PHP version: '${version}' (set the php-version input or the .php-version file)."
             exit 1
           fi
           handler="av-php${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
