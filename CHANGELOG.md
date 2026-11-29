@@ -17,8 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on Altervista: add it
   there by hand. The Altervista deployments write it on their own, for the PHP version of `.php-version` (or of the
-  new `php-version` and `php-handler` inputs of `upload-altervista-reusable.yml`), and the `SPACE_PHP_HANDLER`
-  repository variable is now optional.
+  new `php-version` and `php-handler` inputs of `upload-altervista-reusable.yml`).
 - **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
   (`?maxJobs=10&maxTime=25`, within a typical PHP time limit), and the installation guide documents the parameters of
   the queue endpoint and recommends calling it every minute, so that notifications to many users are not sent over hours

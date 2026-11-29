@@ -110,5 +110,8 @@ workflow manually instead (`deploy` or `destroy` action, with the number of the 
 
 Other installations call the reusable
 [`upload-altervista-reusable.yml`](.github/workflows/upload-altervista-reusable.yml) workflow from their own repository
-(see its inputs).
+(see its inputs). It writes the `AddHandler` line that selects the PHP version on Altervista for the version of the
+`.php-version` file of the code deployed (`php-version` input to set another one). It no longer reads the
+`SPACE_PHP_HANDLER` variable of the caller: to keep a handler of your own, pass it as the `php-handler` input (e.g.
+`php-handler: ${{ vars.SPACE_PHP_HANDLER }}`).
 
