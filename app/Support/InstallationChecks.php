@@ -36,6 +36,19 @@ class InstallationChecks
      */
     public const CERTIFICATE_WARNING_DAYS = 14;
 
+    /**
+     * The mailers that deliver no email: `log` writes them to the log file, `array` keeps them in memory. Also used by
+     * the setup wizard.
+     *
+     * @var list<string>
+     */
+    public const NON_DELIVERING_MAILERS = ['log', 'array'];
+
+    /**
+     * The sender `config/mail.php` falls back to when `MAIL_FROM_ADDRESS` is not set.
+     */
+    public const PLACEHOLDER_SENDER = 'hello@example.com';
+
     public function __construct(
         private Migrator $migrator,
         private HttpsCertificate $certificate,
@@ -205,8 +218,7 @@ class InstallationChecks
             filled(config('app.artisan_cron_token')) ? 'checks.cron_token.enabled' : 'checks.cron_token.disabled',
         ));
 
-        $this->check('mail', filled(config('mail.default')) && filled(config('mail.from.address')),
-            InstallationCheckStatus::Warning, (string) config('mail.default'));
+        $this->checkMail($isProduction);
 
         $this->check('push', WebPush::isConfigured(), InstallationCheckStatus::Warning);
 
@@ -217,6 +229,40 @@ class InstallationChecks
         if (Installation::isInstalled()) {
             $this->check('setup_token', blank(config('app.setup.token')), InstallationCheckStatus::Warning);
         }
+    }
+
+    /**
+     * The mailer and the sender of the emails: in production, the mailers that only write them to the log or keep them
+     * in memory (`NON_DELIVERING_MAILERS`) and the placeholder sender of `config/mail.php` are reported too, together.
+     */
+    private function checkMail(bool $isProduction): void
+    {
+        $mailer = (string) config('mail.default');
+        $sender = (string) config('mail.from.address');
+
+        if (blank($mailer) || blank($sender)) {
+            $this->report('mail', InstallationCheckStatus::Warning, $this->text('checks.mail.failed'));
+
+            return;
+        }
+
+        $problems = [];
+
+        if ($isProduction && in_array($mailer, self::NON_DELIVERING_MAILERS, true)) {
+            $problems[] = $this->text('checks.mail.not_delivered', ['mailer' => $mailer]);
+        }
+
+        if ($isProduction && $sender === self::PLACEHOLDER_SENDER) {
+            $problems[] = $this->text('checks.mail.placeholder_sender', ['address' => $sender]);
+        }
+
+        if ($problems !== []) {
+            $this->report('mail', InstallationCheckStatus::Warning, implode('; ', $problems));
+
+            return;
+        }
+
+        $this->report('mail', InstallationCheckStatus::Ok, $mailer);
     }
 
     private function checkDatabase(): bool

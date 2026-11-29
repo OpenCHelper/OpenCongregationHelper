@@ -9,6 +9,7 @@
 
 # Development tools, their settings and the tests
 .artifacts/*
+.claude/*
 .devcontainer/*
 .github/*
 .vscode/*
@@ -16,7 +17,10 @@ docker/*
 docker-compose.yml
 tests/*
 AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
 README.md
+docs/readme-screenshots/*
 boost.json
 .dockerignore
 .editorconfig
@@ -29,6 +33,8 @@ boost.json
 _ide_helper*.php
 phpstan.neon
 phpunit.xml
+playwright.config.ts
+zizmor.yml
 
 # Scripts of the CI
 scripts/*
