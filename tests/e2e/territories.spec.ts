@@ -231,6 +231,10 @@ test.describe('Territory form', () => {
         await expect(imageTab.getByText('Drag & Drop your files')).toBeVisible();
         await imageTab.locator('input[type="file"]').setInputFiles('tests/e2e/fixtures/territory.png');
         await expect(imageTab.getByRole('alert')).toContainText('Upload complete');
+        // The file stays readable (its name in white on a dark panel): the "integrated" layout drops the panel, for a
+        // preview that this field does not show
+        await expect(imageTab.locator('.filepond--root')).not.toHaveAttribute('data-style-panel-layout', /integrated/);
+        await expect(imageTab.locator('.filepond--file-info-main')).toContainText('territory.png');
         await expect(imageTab.getByRole('img', { name })).toBeVisible();
 
         await submitForm(page, 'Create');

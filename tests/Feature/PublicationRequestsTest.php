@@ -502,6 +502,19 @@ describe('requests page', function () {
             ->assertSee(trans_choice('filament-resources.publication_request.widget_copies', 1, ['count' => 1]))
             ->assertSee(trans_choice('filament-resources.publication_request.widget_copies', 3, ['count' => 3]));
     });
+
+    test('the chart names each month once, also on the last days of a month', function () {
+        // On the 31st, a month built from "Y-m" alone took the day of today and overflowed into the next one
+        $this->travelTo('2026-03-31 12:00:00');
+
+        $chart = Livewire::test(PublicationRequestsChart::class)->instance();
+        $labels = (fn (): array => $this->getData()['labels'])->call($chart);
+
+        expect($labels)->toHaveCount(12)
+            ->and(array_unique($labels))->toHaveCount(12)
+            ->and(strtolower($labels[10]))->toBe('feb 2026')
+            ->and(strtolower($labels[11]))->toBe('mar 2026');
+    });
 });
 
 describe('access and history in context', function () {

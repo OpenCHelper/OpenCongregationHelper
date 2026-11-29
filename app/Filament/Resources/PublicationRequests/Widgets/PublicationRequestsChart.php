@@ -102,7 +102,7 @@ class PublicationRequestsChart extends ChartWidget
                 ],
             ],
             'labels' => array_map(
-                fn (string $month): string => CarbonImmutable::createFromFormat('Y-m', $month)->startOfMonth()->translatedFormat('M Y'),
+                fn (string $month): string => CarbonImmutable::createFromFormat('!Y-m', $month)->translatedFormat('M Y'),
                 array_keys($requested),
             ),
         ];
