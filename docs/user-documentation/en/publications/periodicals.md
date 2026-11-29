@@ -14,8 +14,8 @@ or the *Meeting Workbook*), and how many copies. Each one is [requested](request
 There is a row for each publisher and a column for each publication (**—** when not received), grouped by category;
 hide the ones you don't need with the columns button.
 The cards at the top show the **total copies to order** of each publication and how many publishers receive it; the
-**Summary** row at the bottom repeats the total copies under each column. Use the **Receives** filter to see only who receives a publication: the totals follow
-the filters and the search.
+**Summary** row at the bottom repeats the total copies under each column. Use the **Receives** filter to see only who
+receives a publication: the totals follow the filters and the search.
 
 ## Adding a publisher
 
