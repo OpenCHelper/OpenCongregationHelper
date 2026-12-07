@@ -58,7 +58,8 @@ scripts/remote_artisan.sh \
 | --- | --- |
 | Check the installation and what is missing | `och:doctor` |
 | After uploading a new version: migrate, `och:install`, rebuild caches | `och:post-deploy` |
-| Clear the caches without rebuilding them | `och:post-deploy --no-cache` |
+| Clear the caches only (one call each) | `optimize:clear`, then `filament:optimize-clear` |
+| The whole post-deploy (migrate, `och:install`) without rebuilding the caches | `och:post-deploy --no-cache` |
 | Root user locked out (password, 2FA, role) | `och:recover-root --force`, only when the user asks |
 | Create the missing permissions, MCP keys, root user | `och:install` |
 

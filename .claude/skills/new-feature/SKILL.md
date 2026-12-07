@@ -26,6 +26,7 @@ feature (a small one: `StorageLocations`; a full one: `Posters` or `TerritoryZon
 - [ ] **Filament resource** in `app/Filament/Resources/<Plural>/`, like its siblings: every label from the
       translations (`getModelLabel()`, `getPluralModelLabel()`, fields, columns, actions, notifications), its group
       from the `NavigationGroup` enum, and `HasKnowledgeBase` with `getDocumentation()` pointing to its guide page.
+      Add the resource to the `$resources` list of `UserDocumentationTest`, so that the test checks these pages exist.
 - [ ] **Policy** in `app/Policies`, like `StorageLocationPolicy`: each action the resource offers checks its permission
       (`ViewAny:<Model>`, `Create:<Model>`...), and every other action returns `false`, since Filament allows an action
       without a policy method.

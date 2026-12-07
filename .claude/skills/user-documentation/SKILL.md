@@ -43,6 +43,8 @@ A group has `type: group`, a `title` and an `order`, and a directory of the same
 - Links between pages are relative to the page, without `.md`: `[zones](zones)`,
   `[assigning](../assignments/assigning)`.
 - The pages a resource links to (`getDocumentation()` of the resource, e.g. `'territories.introduction'`) must exist.
+  The test only checks the resources in its `$resources` list ("documentation linked from the resources exists in
+  every locale"): add a new resource with `getDocumentation()` to it.
 
 ## Writing
 

@@ -69,8 +69,9 @@ The `global-state` tests run alone, after the others: put the defaults back in `
 | `lastMailTo()`, `linkInMailsTo()` | `mail.ts` | The emails sent (from the mail log) and their links |
 | `users`, `roles` | `users.ts` | The seeded users (`E2eSeeder`), password `password` |
 
-`php()` returns what the code returns, as JSON: build its PHP with `JSON.stringify()` for every value, and escape the
-backslashes of class names (`\\App\\Models\\Territory::factory()->create([...])`).
+The code of `php()` is the body of a function: it must `return` the value, which comes back as JSON. Build its PHP
+with `JSON.stringify()` for every value, and escape the backslashes of class names:
+``php(`return \\App\\Models\\Territory::factory()->create(['name' => ${JSON.stringify(name)}])->id;`)``.
 
 ## Bugs found by a test
 
