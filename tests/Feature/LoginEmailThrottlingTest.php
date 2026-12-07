@@ -10,7 +10,7 @@ use Livewire\Livewire;
 
 /*
     Filament throttles the login by IP address, but the IP address can be chosen by the client when every peer is
-    trusted as a proxy (`TRUSTED_PROXIES=*`): the failed attempts are also counted per email.
+    trusted as a proxy (`TRUSTED_PROXIES=*`, the last resort of some hostings): the failed attempts are also counted per email.
 */
 
 beforeEach(function () {

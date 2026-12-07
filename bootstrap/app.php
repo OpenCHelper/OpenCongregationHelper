@@ -25,16 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         /*
-            On Altervista, HTTPS is proxied and served over port 80, which
-            is recognised by Laravel as insecure. This middleware tells
-            Laravel to trust the proxy and allow URLs to be generated with
-            the HTTPS scheme.
+            Behind a reverse proxy that terminates HTTPS (e.g. on shared
+            hosting), the requests reach the application over plain HTTP,
+            which Laravel recognises as insecure. The proxies listed in
+            `TRUSTED_PROXIES` (none by default, see `config/trustedproxy.php`)
+            are trusted, so that the URLs are generated with the HTTPS scheme.
 
-            The address of the proxy is not known there, so by default every
-            peer is trusted and any client can send these headers: only the
-            ones the application needs are honoured. Installations that know
-            the address of their proxy, or have none, restrict it with
-            `TRUSTED_PROXIES` (see `config/trustedproxy.php`).
+            Where the address of the proxy is not known, `TRUSTED_PROXIES=*`
+            trusts every peer and any client can send these headers: only the
+            ones the application needs are honoured.
             - `X-Forwarded-Proto` keeps the HTTPS scheme (GH36); the host
               and port still come from the `Host` header, so no `:80` is
               added to the URLs.
@@ -65,9 +64,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function (Schedule $schedule): void {
         /*
-            Altervista has no cron: an external service (cron-job.org) calls
-            the scheduler endpoint (`/api/artisan/schedule/process`), which
-            runs only the tasks due in that very minute. The PR previews
+            On hostings without cron an external service (e.g. cron-job.org)
+            calls the scheduler endpoint (`/api/artisan/schedule/process`),
+            which runs only the tasks due in that very minute. The PR previews
             are called every 5 minutes, from 8:00 to 22:55 (Rome time),
             Monday to Friday: every task must be due inside that window, on
             a multiple of 5 minutes (better on the hour, for services that

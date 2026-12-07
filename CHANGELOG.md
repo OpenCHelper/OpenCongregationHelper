@@ -15,9 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on Altervista: add it
-  there by hand. The Altervista deployments write it on their own, for the PHP version of `.php-version` (or of the
-  new `php-version` and `php-handler` inputs of `upload-altervista-reusable.yml`).
+- **Breaking**: no reverse proxy is trusted unless `TRUSTED_PROXIES` lists it (it trusted any peer by default). Behind
+  a proxy that terminates HTTPS, set it to the addresses of the proxy, or the links use `http://` and every visitor
+  shares its address: the setup wizard and `och:doctor` warn about it. The setup guide explains how to find them, and
+  `*` as a last resort with its risks.
+- The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on some hostings (e.g.
+  Altervista): add it there by hand.
 - **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
   (`?maxJobs=10&maxTime=25`, within a typical PHP time limit), and the installation guide documents the parameters of
   the queue endpoint and recommends calling it every minute, so that notifications to many users are not sent over hours

@@ -117,6 +117,28 @@ class InstallationChecks
             failedReplace: ['extensions' => implode(', ', $missing)]);
 
         $this->checkHttps($url);
+        $this->checkProxy();
+    }
+
+    /**
+     * The reverse proxy in front of the application (e.g. one that terminates HTTPS), whose forwarded headers are
+     * ignored until its address is in `TRUSTED_PROXIES`: the links would use `http://` and every visitor would share
+     * the address of the proxy. Only reported when the request (of the setup wizard, or of the Artisan endpoint running
+     * `och:doctor`) comes through one, as nothing tells it from the command line.
+     */
+    private function checkProxy(): void
+    {
+        $request = request();
+
+        if (! $request->headers->has('X-Forwarded-For') && ! $request->headers->has('X-Forwarded-Proto')) {
+            return;
+        }
+
+        $request->isFromTrustedProxy()
+            ? $this->report('trusted_proxy', InstallationCheckStatus::Ok, (string) $request->server('REMOTE_ADDR'))
+            : $this->report('trusted_proxy', InstallationCheckStatus::Warning, $this->text('checks.trusted_proxy.failed', [
+                'address' => (string) $request->server('REMOTE_ADDR'),
+            ]));
     }
 
     /**

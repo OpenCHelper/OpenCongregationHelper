@@ -32,6 +32,10 @@ return [
             'valid' => 'certificado válido hasta el :date',
             'unknown' => 'no se pudo comprobar el certificado desde el servidor (:error): comprueba que los navegadores no muestren avisos',
         ],
+        'trusted_proxy' => [
+            'label' => 'Proxy inverso (TRUSTED_PROXIES)',
+            'failed' => 'la solicitud llega a través de un proxy cuyas cabeceras reenviadas se ignoran, así que los enlaces pueden usar http:// y todos los visitantes comparten su dirección: añade su dirección (:address, o la que indique tu hosting) a TRUSTED_PROXIES en .env, consulta la guía de instalación',
+        ],
         'debug' => [
             'label' => 'Modo de depuración (APP_DEBUG)',
             'failed' => 'desactívalo en producción: los errores mostrarían detalles internos',

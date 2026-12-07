@@ -172,7 +172,7 @@ test('an assistant without a token is told where to authorize', function () {
         ->assertJsonPath('code_challenge_methods_supported', ['S256']);
 });
 
-test('the keys work when the hosting does not apply their permissions (e.g. Altervista)', function () {
+test('the keys work when the hosting does not apply their permissions (e.g. some shared hostings)', function () {
     allowAiAssistants();
 
     $keys = dirname(Passport::keyPath('oauth-private.key'));

@@ -4,6 +4,7 @@ use App\Enums\InstallationCheckStatus;
 use App\Models\User;
 use App\Support\HttpsCertificate;
 use App\Support\InstallationChecks;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 
 beforeEach(function () {
@@ -196,4 +197,43 @@ test('outside production, the log mailer and the placeholder sender are fine', f
         ->doesntExpectOutputToContain('mailer sends no email')
         ->doesntExpectOutputToContain('set MAIL_FROM_ADDRESS')
         ->assertSuccessful();
+});
+
+/**
+ * The result of the reverse proxy check for a request from the given peer, with the given proxies trusted.
+ *
+ * @param  array<string, string>  $headers
+ * @return array{key: string, check: string, status: InstallationCheckStatus, details: string}|null
+ */
+function trustedProxyCheck(array $headers, ?string $trustedProxies = null): ?array
+{
+    $request = Request::create('https://och-instance.example.com/setup', server: ['REMOTE_ADDR' => '10.0.0.1']);
+    $request->headers->add($headers);
+    Request::setTrustedProxies($trustedProxies === null ? [] : [$trustedProxies], Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+    app()->instance('request', $request);
+
+    try {
+        return collect(app(InstallationChecks::class)->requirements('http://och-instance.example.com', 'en'))->firstWhere('key', 'trusted_proxy');
+    } finally {
+        Request::setTrustedProxies([], 0);
+    }
+}
+
+test('a request through a proxy that is not trusted is reported with its address', function (string $header, string $value) {
+    $check = trustedProxyCheck([$header => $value]);
+
+    expect($check['status'])->toBe(InstallationCheckStatus::Warning)
+        ->and($check['details'])->toContain('10.0.0.1', 'TRUSTED_PROXIES')
+        ->not->toContain('*');
+})->with([
+    'forwarded scheme' => ['X-Forwarded-Proto', 'https'],
+    'forwarded address' => ['X-Forwarded-For', '5.6.7.8'],
+]);
+
+test('a request through a trusted proxy is fine', function () {
+    expect(trustedProxyCheck(['X-Forwarded-Proto' => 'https'], '10.0.0.1')['status'])->toBe(InstallationCheckStatus::Ok);
+});
+
+test('the proxy is not checked when the request comes directly', function () {
+    expect(trustedProxyCheck([]))->toBeNull();
 });

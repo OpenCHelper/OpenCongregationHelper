@@ -32,6 +32,10 @@ return [
             'valid' => 'certificate valid until :date',
             'unknown' => 'the certificate could not be checked from the server (:error): make sure the browsers show no warning',
         ],
+        'trusted_proxy' => [
+            'label' => 'Reverse proxy (TRUSTED_PROXIES)',
+            'failed' => 'the request comes through a proxy whose forwarded headers are ignored, so the links may use http:// and every visitor shares its address: add its address (:address, or the one given by your hosting) to TRUSTED_PROXIES in .env, see the Setup guide',
+        ],
         'debug' => [
             'label' => 'Debug mode (APP_DEBUG)',
             'failed' => 'turn it off in production: errors would show internal details',

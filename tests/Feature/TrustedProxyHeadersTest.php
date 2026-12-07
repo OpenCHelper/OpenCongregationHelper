@@ -6,14 +6,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
-    By default every peer is trusted as a proxy (`TRUSTED_PROXIES=*`, see
-    `bootstrap/app.php` and GH36), so the forwarded headers below can be sent
-    by any client. Only the scheme and the
-    client IP may be taken from them; the host, port and prefix of the URLs the
-    application generates must always come from the request itself.
+    By default no proxy is trusted (`TRUSTED_PROXIES` empty, see
+    `bootstrap/app.php` and GH36). The tests below trust every peer
+    (`TRUSTED_PROXIES=*`, the last resort of the hostings that do not tell the
+    address of their proxy), so the forwarded headers can be sent by any
+    client. Only the scheme and the client IP may be taken from them; the
+    host, port and prefix of the URLs the application generates must always
+    come from the request itself.
 */
 
 beforeEach(function () {
+    config(['trustedproxy.proxies' => '*']);
+
     // Render the real assets when they are built (as in CI), so that entries missing
     // from the Vite build are caught, and fake them otherwise (e.g. on a fresh clone)
     if (! frontendAssetsAreAvailable()) {
@@ -53,6 +57,20 @@ test('forwarded host, port and prefix headers do not change the password reset l
     expect($resetPasswordUrl)->toStartWith('http://opencongregationhelper.example.test/app/password-reset/reset?');
 });
 
+test('forwarded headers are ignored when no proxy is configured', function () {
+    config(['trustedproxy.proxies' => null]);
+    Route::get('/trusted-proxy-test/client-ip', fn (Request $request): ?string => $request->ip());
+
+    $this->get('http://opencongregationhelper.example.test/app/login', ['X-Forwarded-Proto' => 'https'])
+        ->assertOk()
+        ->assertSee('href="http://opencongregationhelper.example.test/app/password-reset/request"', escape: false)
+        ->assertDontSee('https://opencongregationhelper.example.test', escape: false);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+        ->get('/trusted-proxy-test/client-ip', ['X-Forwarded-For' => '5.6.7.8'])
+        ->assertContent('10.0.0.1');
+});
+
 test('URLs use the HTTPS scheme without an explicit port when the proxy forwards an HTTPS request over port 80 (GH36)', function () {
     $this->get('http://opencongregationhelper.example.test/app/login', ['X-Forwarded-Proto' => 'https'])
         ->assertOk()
@@ -85,14 +103,14 @@ test('only the configured proxies can set the client IP', function (?string $tru
         ->assertOk()
         ->assertContent($expectedIp);
 })->with([
-    'any peer, by default' => ['*', '10.0.0.1', '5.6.7.8'],
+    'any peer' => ['*', '10.0.0.1', '5.6.7.8'],
     'the configured proxy' => ['10.0.0.2', '10.0.0.2', '5.6.7.8'],
     'a proxy in the configured range' => ['192.168.0.0/16, 10.0.0.0/8', '10.0.0.3', '5.6.7.8'],
     'a peer that is not the configured proxy' => ['10.0.0.2', '10.0.0.1', '10.0.0.1'],
     'any peer, when no proxy is configured' => [null, '10.0.0.1', '10.0.0.1'],
 ]);
 
-test('trusts every peer when TRUSTED_PROXIES is not set, and none when it is empty', function (?string $value, ?string $expected) {
+test('trusts no proxy when TRUSTED_PROXIES is not set or empty', function (?string $value, ?string $expected) {
     $previous = getenv('TRUSTED_PROXIES');
 
     if ($value === null) {
@@ -110,7 +128,8 @@ test('trusts every peer when TRUSTED_PROXIES is not set, and none when it is emp
         unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
     }
 })->with([
-    'not set' => [null, '*'],
+    'not set' => [null, null],
+    'every peer' => ['*', '*'],
     'empty' => ['', null],
     'an address' => ['10.0.0.2', '10.0.0.2'],
 ]);
