@@ -131,7 +131,8 @@ connections of the browsers and forwards them to the application over plain HTTP
 proxy, it ignores the `X-Forwarded-Proto` and `X-Forwarded-For` headers the proxy adds: every visitor seems to come
 from the address of the proxy, so that one user failing to sign in can block everybody. The links of the pages still
 use `https://` as long as `APP_URL` starts with it. The setup wizard and `och:doctor` warn about it and
-show the address the request came from.
+show the address the request came from. Many shared hostings (e.g. Altervista) already give the application the
+address of each visitor: there, nothing needs to be set, and no warning is shown.
 
 Set `TRUSTED_PROXIES` in `.env` to the addresses of the proxies, or their CIDR ranges, comma-separated:
 
@@ -142,8 +143,8 @@ TRUSTED_PROXIES="10.0.0.1,192.168.0.0/16"
 Ask your hosting for them, or use the address shown by the warning, once you have checked that it belongs to the
 hosting. Leave the variable empty when the application is reached directly, without a proxy.
 
-Only as a last resort, when the hosting does not tell the addresses of its proxies (as some shared hostings do), set
-`TRUSTED_PROXIES="*"` to trust any of them.
+Only as a last resort, when the hosting neither gives the address of the visitors nor tells the addresses of its
+proxies, set `TRUSTED_PROXIES="*"` to trust any of them.
 
 > ⚠️ **Warning:** with `*`, the forwarded headers sent by **any** client are trusted, not only those of the proxy:
 > a client can choose the IP address the application sees (making the logs unreliable and getting around the limits

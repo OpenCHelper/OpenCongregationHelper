@@ -16,9 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking**: no reverse proxy is trusted unless `TRUSTED_PROXIES` lists it (it trusted any peer by default). Behind
-  a proxy, set it to the addresses of the proxy, or every visitor shares its address (and the failed sign-ins of one
-  can block the others): the setup wizard and `och:doctor` warn about it. The setup guide explains how to find them,
-  and `*` as a last resort with its risks. The links use `https://` whenever `APP_URL` does, whatever the proxy.
+  a proxy that hides the address of the visitors, set it to the addresses of the proxy, or every visitor shares its
+  address (and the failed sign-ins of one can block the others): the setup wizard and `och:doctor` warn about it. The
+  hostings that already give the address of the visitors, such as Altervista, need nothing. The links use `https://`
+  whenever `APP_URL` does, whatever the proxy.
 - The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on some hostings (e.g.
   Altervista): add it there by hand.
 - **Breaking**: the reusable deployment workflow `upload-altervista-reusable.yml` is now `deploy-ftp-reusable.yml`,

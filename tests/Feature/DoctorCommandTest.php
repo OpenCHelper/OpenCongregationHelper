@@ -219,19 +219,25 @@ function trustedProxyCheck(array $headers, ?string $trustedProxies = null): ?arr
     }
 }
 
-test('a request through a proxy that is not trusted is reported with its address', function (string $header, string $value) {
-    $check = trustedProxyCheck([$header => $value]);
+test('a request through a proxy that is not trusted is reported with its address', function () {
+    $check = trustedProxyCheck(['X-Forwarded-For' => '5.6.7.8', 'X-Forwarded-Proto' => 'https']);
 
     expect($check['status'])->toBe(InstallationCheckStatus::Warning)
         ->and($check['details'])->toContain('10.0.0.1', 'TRUSTED_PROXIES')
         ->not->toContain('*');
-})->with([
-    'forwarded scheme' => ['X-Forwarded-Proto', 'https'],
-    'forwarded address' => ['X-Forwarded-For', '5.6.7.8'],
-]);
+});
+
+test('the proxy is not reported when the hosting already gives the address of the visitor', function () {
+    // The request comes from the visitor itself (10.0.0.1), whose address is the last one forwarded
+    expect(trustedProxyCheck(['X-Forwarded-For' => '5.6.7.8, 10.0.0.1', 'X-Forwarded-Proto' => 'https']))->toBeNull();
+});
+
+test('a forwarded scheme alone is not reported, as the URLs follow APP_URL', function () {
+    expect(trustedProxyCheck(['X-Forwarded-Proto' => 'https']))->toBeNull();
+});
 
 test('a request through a trusted proxy is fine', function () {
-    expect(trustedProxyCheck(['X-Forwarded-Proto' => 'https'], '10.0.0.1')['status'])->toBe(InstallationCheckStatus::Ok);
+    expect(trustedProxyCheck(['X-Forwarded-For' => '5.6.7.8'], '10.0.0.1')['status'])->toBe(InstallationCheckStatus::Ok);
 });
 
 test('the proxy is not checked when the request comes directly', function () {

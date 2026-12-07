@@ -121,24 +121,26 @@ class InstallationChecks
     }
 
     /**
-     * The reverse proxy in front of the application (e.g. one that terminates HTTPS), whose forwarded headers are
-     * ignored until its address is in `TRUSTED_PROXIES`: the links would use `http://` and every visitor would share
-     * the address of the proxy. Only reported when the request (of the setup wizard, or of the Artisan endpoint running
-     * `och:doctor`) comes through one, as nothing tells it from the command line.
+     * The reverse proxy in front of the application, whose forwarded headers are ignored until its address is in
+     * `TRUSTED_PROXIES`: every visitor would then seem to come from the address of the proxy. Only reported when the
+     * request (of the setup wizard, or of the Artisan endpoint running `och:doctor`) comes through one, as nothing
+     * tells it from the command line, and not where the hosting already gives the address of the visitor (e.g. on some
+     * shared hostings): the last address forwarded is then the one the request comes from. The scheme needs no proxy,
+     * as the URLs follow the one of `APP_URL` (see `AppServiceProvider::configureUrlScheme()`).
      */
     private function checkProxy(): void
     {
         $request = request();
+        $peer = (string) $request->server('REMOTE_ADDR');
+        $forwardedFor = array_map('trim', explode(',', (string) $request->headers->get('X-Forwarded-For')));
 
-        if (! $request->headers->has('X-Forwarded-For') && ! $request->headers->has('X-Forwarded-Proto')) {
+        if (! $request->headers->has('X-Forwarded-For') || end($forwardedFor) === $peer) {
             return;
         }
 
         $request->isFromTrustedProxy()
-            ? $this->report('trusted_proxy', InstallationCheckStatus::Ok, (string) $request->server('REMOTE_ADDR'))
-            : $this->report('trusted_proxy', InstallationCheckStatus::Warning, $this->text('checks.trusted_proxy.failed', [
-                'address' => (string) $request->server('REMOTE_ADDR'),
-            ]));
+            ? $this->report('trusted_proxy', InstallationCheckStatus::Ok, $peer)
+            : $this->report('trusted_proxy', InstallationCheckStatus::Warning, $this->text('checks.trusted_proxy.failed', ['address' => $peer]));
     }
 
     /**

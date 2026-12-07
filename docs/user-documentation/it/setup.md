@@ -132,7 +132,8 @@ HTTPS dei browser e le inoltra all'applicazione in HTTP semplice. Finché l'appl
 ignora le intestazioni `X-Forwarded-Proto` e `X-Forwarded-For` che il proxy aggiunge: tutti i visitatori sembrano
 arrivare dall'indirizzo del proxy, così che un utente che sbaglia l'accesso può bloccare tutti. I link delle pagine
 usano comunque `https://` finché `APP_URL` inizia così. La procedura di setup e `och:doctor` lo segnalano e
-mostrano l'indirizzo da cui è arrivata la richiesta.
+mostrano l'indirizzo da cui è arrivata la richiesta. Molti hosting condivisi (es. Altervista) passano già
+all'applicazione l'indirizzo di ogni visitatore: lì non serve impostare nulla, e non viene mostrato alcun avviso.
 
 Imposta `TRUSTED_PROXIES` nel file `.env` con gli indirizzi dei proxy, o i loro intervalli CIDR, separati da virgole:
 
@@ -143,8 +144,8 @@ TRUSTED_PROXIES="10.0.0.1,192.168.0.0/16"
 Chiedili al tuo hosting, oppure usa l'indirizzo mostrato dall'avviso, dopo aver verificato che appartiene all'hosting.
 Lascia la variabile vuota quando l'applicazione è raggiunta direttamente, senza proxy.
 
-Solo come ultima risorsa, quando l'hosting non indica gli indirizzi dei suoi proxy (come fanno alcuni hosting
-condivisi), imposta `TRUSTED_PROXIES="*"` per fidarti di qualsiasi proxy.
+Solo come ultima risorsa, quando l'hosting non passa l'indirizzo dei visitatori né indica gli indirizzi dei suoi
+proxy, imposta `TRUSTED_PROXIES="*"` per fidarti di qualsiasi proxy.
 
 > ⚠️ **Attenzione:** con `*`, ci si fida delle intestazioni inoltrate inviate da **qualsiasi** client, non solo di
 > quelle del proxy: un client può scegliere l'indirizzo IP che l'applicazione vede (rendendo inaffidabili i log e
