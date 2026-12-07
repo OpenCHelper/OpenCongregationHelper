@@ -482,8 +482,6 @@ jobs:
           INITIAL_ROOT_USERMAIL='${ROOT_EMAIL}'
           INITIAL_ROOT_PASSWORD='${ROOT_PASSWORD}'
           DEMO_PREFILL_LOGIN_CREDENTIALS=true
-          # TEMPORARY (revert before merging): the preview opens the setup wizard, unlocked by this fixed token
-          SETUP_TOKEN='preview-setup-token'
           EOF
 
           echo "${SHA}" > .git-commit-hash
@@ -522,10 +520,12 @@ jobs:
           ftp-password: ${{ secrets.FTP_PASSWORD }}
           token-file: previews/${{ steps.resolve.outputs.slug }}/storage/framework/.artisan-token
           log-file: ${{ runner.temp }}/artisan-commands-output.txt
-          # TEMPORARY (revert before merging): the preview is left not installed, so that it opens the setup wizard,
-          # which migrates and installs it. Restore `och:post-deploy` and `db:seed --class=FakeDataSeeder`.
           commands: |
-            artisan config:show app.env
+            # The tables were already dropped by the deployer (which works even when the application cannot boot).
+            # Migrations, `och:install` (permissions, keys of the AI assistants, root user), `public/storage` link and
+            # caches (see `app/Console/Commands/PostDeployCommand.php`)
+            artisan och:post-deploy
+            artisan db:seed --class=FakeDataSeeder
 
       # Once the preview runs with the new token: the jobs of its folder are matched by title, so that every push
       # updates them (with the new token) instead of creating them again.
