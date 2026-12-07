@@ -101,8 +101,8 @@ test('the assignees open the assignments page of their territories, with their o
         ->filterTable('ended_at', null)
         ->assertCanSeeTableRecords([$ownAssignment])
         ->assertCanNotSeeTableRecords([$otherAssignment])
-        ->assertTableActionHidden('edit', $ownAssignment)
-        ->assertTableActionHidden('delete', $ownAssignment);
+        ->assertActionHidden(TestAction::make('edit')->table($ownAssignment))
+        ->assertActionHidden(TestAction::make('delete')->table($ownAssignment));
 });
 
 test('the assignments page of a territory stays closed to the users who never had it', function () {
