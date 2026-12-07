@@ -530,7 +530,7 @@ jobs:
           # TEMPORARY (revert before merging): the preview is left not installed, so that it opens the setup wizard,
           # which migrates and installs it. Restore `och:post-deploy` and `db:seed --class=FakeDataSeeder`.
           commands: |
-            artisan about
+            artisan config:show app.env
 
       # Once the preview runs with the new token: the jobs of its folder are matched by title, so that every push
       # updates them (with the new token) instead of creating them again.
