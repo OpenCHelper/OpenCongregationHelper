@@ -129,8 +129,8 @@ when given its `php-handler`.
 Many hostings put a reverse proxy (or a load balancer) in front of the application, which receives the HTTPS
 connections of the browsers and forwards them to the application over plain HTTP. Until the application trusts that
 proxy, it ignores the `X-Forwarded-Proto` and `X-Forwarded-For` headers the proxy adds: every visitor seems to come
-from the address of the proxy, so that one user failing to sign in can block everybody. The links of the pages still
-use `https://` as long as `APP_URL` starts with it. The setup wizard and `och:doctor` warn about it and
+from the address of the proxy, so that one user failing to sign in can block everybody. The pages, their links and the links
+sent by email still use `https://` as long as `APP_URL` starts with it. The setup wizard and `och:doctor` warn about it and
 show the address the request came from. Many shared hostings (e.g. Altervista) already give the application the
 address of each visitor: there, nothing needs to be set, and no warning is shown.
 

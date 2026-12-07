@@ -63,8 +63,8 @@ permissions:
 env:
   # Settings of the hosting of the space, ours being on Altervista:
   #   - the PHP handler written in the router of the space (`AddHandler <handler> .php`), from which Altervista picks
-  #     the PHP version: the SPACE_PHP_HANDLER repository variable, or the handler of the PHP version of `.php-version`
-  #     (update it with that file, as in `deploy-nightly.yml`). Empty for no `AddHandler` line;
+  #     the PHP version: the SPACE_PHP_HANDLER repository variable, or the handler of PHP 8.2 (not derived from
+  #     `.php-version`: update it by hand with that file, as in `deploy-nightly.yml`);
   #   - the database of the previews without the DB_DATABASE and DB_USERNAME secrets: the one of the Altervista
   #     account, `my_<FTP username>`, user `<FTP username>`, no password (only reachable from the server itself).
   php_handler: ${{ vars.SPACE_PHP_HANDLER || 'av-php82' }}

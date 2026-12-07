@@ -18,8 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking**: no reverse proxy is trusted unless `TRUSTED_PROXIES` lists it (it trusted any peer by default). Behind
   a proxy that hides the address of the visitors, set it to the addresses of the proxy, or every visitor shares its
   address (and the failed sign-ins of one can block the others): the setup wizard and `och:doctor` warn about it. The
-  hostings that already give the address of the visitors, such as Altervista, need nothing. The links use `https://`
-  whenever `APP_URL` does, whatever the proxy
+  hostings that already give the address of the visitors, such as Altervista, need nothing. The requests and the links
+  (including the signed ones sent by email) use `https://` whenever `APP_URL` does, whatever the proxy
   ([#139](https://github.com/OpenCHelper/OpenCongregationHelper/pull/139)).
 - The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on some hostings (e.g.
   Altervista): add it there by hand.
