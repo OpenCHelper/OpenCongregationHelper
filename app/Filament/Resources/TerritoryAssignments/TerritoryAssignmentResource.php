@@ -417,11 +417,16 @@ class TerritoryAssignmentResource extends Resource
                                 name: 'territory',
                                 titleAttribute: 'name',
                                 // Only territories that are not assigned, plus the territory of the assignment
-                                // being edited: otherwise its own value would be rejected as invalid.
-                                modifyQueryUsing: fn (Builder $query, ?TerritoryAssignment $record) => $query->where(
-                                    fn (Builder $query) => $query
-                                        ->doesntHave('assignments', 'and', fn (Builder $query) => $query->whereNull('ended_at'))
-                                        ->when($record?->territory_id, fn (Builder $query, int $territoryId) => $query->orWhere($query->getModel()->getQualifiedKeyName(), $territoryId))
+                                // being edited: otherwise its own value would be rejected as invalid. With an end
+                                // date every territory is offered: a returned assignment (e.g. copied from the paper
+                                // register) can be recorded while the territory is out.
+                                modifyQueryUsing: fn (Builder $query, ?TerritoryAssignment $record, Get $get) => $query->unless(
+                                    filled($get('ended_at')),
+                                    fn (Builder $query) => $query->where(
+                                        fn (Builder $query) => $query
+                                            ->doesntHave('assignments', 'and', fn (Builder $query) => $query->whereNull('ended_at'))
+                                            ->when($record?->territory_id, fn (Builder $query, int $territoryId) => $query->orWhere($query->getModel()->getQualifiedKeyName(), $territoryId))
+                                    )
                                 )
                             )
                             ->required()
@@ -472,6 +477,8 @@ class TerritoryAssignmentResource extends Resource
                             ->columnSpan(1),
                         DateTimePicker::make('ended_at')
                             ->label(__('filament-resources.territory_assignment.field_ended_at'))
+                            // The territories offered depend on whether the assignment has an end date
+                            ->live(onBlur: true)
                             ->afterOrEqual('started_at')
                             ->beforeOrEqual('now')
                             ->validationMessages([
