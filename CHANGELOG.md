@@ -19,14 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a proxy that hides the address of the visitors, set it to the addresses of the proxy, or every visitor shares its
   address (and the failed sign-ins of one can block the others): the setup wizard and `och:doctor` warn about it. The
   hostings that already give the address of the visitors, such as Altervista, need nothing. The links use `https://`
-  whenever `APP_URL` does, whatever the proxy.
+  whenever `APP_URL` does, whatever the proxy
+  ([#139](https://github.com/OpenCHelper/OpenCongregationHelper/pull/139)).
 - The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on some hostings (e.g.
   Altervista): add it there by hand.
 - **Breaking**: the reusable deployment workflow `upload-altervista-reusable.yml` is now `deploy-ftp-reusable.yml`,
   with nothing specific to one hosting: it writes the `AddHandler` line only for its `php-handler` input (no longer
   derived from the PHP version, whose `php-version` input is gone), and the new `site-url` input sets the URL of the
   site, instead of the one derived from the FTP server. Its callers update their `uses:` line and, on Altervista, pass
-  e.g. `php-handler: av-php82`.
+  e.g. `php-handler: av-php82`
+  ([#139](https://github.com/OpenCHelper/OpenCongregationHelper/pull/139)).
 - **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
   (`?maxJobs=10&maxTime=25`, within a typical PHP time limit), and the installation guide documents the parameters of
   the queue endpoint and recommends calling it every minute, so that notifications to many users are not sent over hours
