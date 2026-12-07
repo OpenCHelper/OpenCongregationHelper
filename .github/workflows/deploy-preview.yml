@@ -488,8 +488,8 @@ jobs:
           INITIAL_ROOT_PASSWORD='${ROOT_PASSWORD}'
           DEMO_PREFILL_LOGIN_CREDENTIALS=true
           TRUSTED_PROXIES='${TRUSTED_PROXIES}'
-          # TEMPORARY (revert before merging): the preview opens the setup wizard, unlocked by its root password
-          SETUP_TOKEN='${ROOT_PASSWORD}'
+          # TEMPORARY (revert before merging): the preview opens the setup wizard, unlocked by this fixed token
+          SETUP_TOKEN='preview-setup-token'
           EOF
 
           echo "${SHA}" > .git-commit-hash
