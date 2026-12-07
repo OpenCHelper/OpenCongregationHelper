@@ -1,7 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 import { appURL } from '../../playwright.config';
 import { php } from './support/artisan';
-import { bulkMenuAction, chooseOption, confirmModal, expectNotification, field, modal, row, rowMenuAction, searchTableUntilApplied, settle, visit } from './support/filament';
+import { bulkMenuAction, chooseOption, confirmModal, expectNotification, field, headerAction, modal, row, rowMenuAction, searchTableUntilApplied, settle, visit } from './support/filament';
 import { expect, logIn, test, uniqueName, users } from './support/fixtures';
 
 /**
@@ -89,6 +89,11 @@ const currentAssignmentOf = (territoryId: number): { id: number; assignee: strin
 const createCampaign = (name: string, validFrom: string, validUntil: string): number => php(`
     return \\App\\Models\\Campaign::factory()->createQuietly(['name' => ${JSON.stringify(name)}, 'valid_from' => ${validFrom}, 'valid_until' => ${validUntil}])->id;
 `);
+
+/**
+ * A date as the value of a `datetime-local` input, in UTC (the timezone of the tests).
+ */
+const dateTimeInput = (date: Date): string => date.toISOString().slice(0, 16);
 
 /** The rows of the records of the table (not the individual search row). */
 const tableRows = (page: Page) => page.locator('.fi-ta-row:has(.fi-ta-record-checkbox)');
@@ -223,6 +228,32 @@ test.describe('Assignments list', () => {
         await visit(page, `/app/territory-assignments/${assignments[name]}`);
         await expect(page.getByText('Assignment End')).toBeVisible();
         await expect(page.locator('.fi-header').getByRole('button', { name: 'End Assignment' })).toHaveCount(0);
+    });
+
+    test('records a past assignment of a territory that is out, as when copying the paper register', async ({ adminPage: page }) => {
+        const zone = uniqueName('Register Zone');
+        const name = `${zone} Out`;
+        const { ids, assignments } = arrange(zone, [{ name, assignee: users.publisher.email }]);
+        const day = 24 * 60 * 60 * 1000;
+
+        await visit(page, '/app/territory-assignments');
+        await headerAction(page, 'New assignment');
+
+        // The territories that are out are offered only once the assignment has an end date
+        await field(modal(page), 'Start Date').fill(dateTimeInput(new Date(Date.now() - 90 * day)));
+        await field(modal(page), 'End Date').fill(dateTimeInput(new Date(Date.now() - 60 * day)));
+        await field(modal(page), 'End Date').blur();
+        await settle(page);
+        await chooseOption(modal(page), 'Territory', name);
+        await chooseOption(modal(page), 'Assigned to', users.servant.name);
+        await confirmModal(page, 'Create');
+
+        await expectNotification(page, 'Created');
+        expect(php(`
+            return \\App\\Models\\TerritoryAssignment::where('territory_id', ${ids[name]})->orderBy('started_at')->get()
+                ->map(fn ($assignment) => [$assignment->assignee->full_name, $assignment->ended_at !== null])->all();
+        `)).toEqual([[users.servant.name, true], [users.publisher.name, false]]);
+        expect(currentAssignmentOf(ids[name])?.id).toBe(assignments[name]);
     });
 
     test('edits the notes of an assignment', async ({ adminPage: page }) => {

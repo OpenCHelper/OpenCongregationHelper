@@ -268,6 +268,59 @@ test('only territories that are not assigned can be picked for a new assignment'
             && ! array_key_exists($this->territory->id, $field->getOptions()));
 });
 
+test('assigned territories can be picked for a new assignment that has an end date', function () {
+    $user = User::factory()->create();
+    foreach (['ViewAny:TerritoryAssignment', 'View:TerritoryAssignment', 'Create:TerritoryAssignment'] as $permission) {
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+    }
+    $this->actingAs($user);
+
+    $assignmentInProgress = ($this->assign)();
+    $startedAt = now()->subMonths(3)->startOfSecond();
+    $endedAt = now()->subMonth()->startOfSecond();
+
+    Livewire::test(ManageTerritoryAssignments::class)
+        ->mountAction('create')
+        ->fillForm(['ended_at' => $endedAt])
+        ->assertFormFieldExists('territory_id', 'mountedActionSchema0', fn (Select $field): bool => array_key_exists($this->territory->id, $field->getOptions()))
+        ->fillForm([
+            'territory_id' => $this->territory->id,
+            'assignee_id' => $this->assignee->id,
+            'started_at' => $startedAt,
+        ])
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+
+    expect($this->territory->assignments()->whereKeyNot($assignmentInProgress->getKey())->sole())
+        ->started_at->toEqual($startedAt)
+        ->ended_at->toEqual($endedAt)
+        ->and($assignmentInProgress->refresh()->ended_at)->toBeNull();
+});
+
+test('an assigned territory cannot be picked for a new assignment once its end date is cleared', function () {
+    $user = User::factory()->create();
+    foreach (['ViewAny:TerritoryAssignment', 'View:TerritoryAssignment', 'Create:TerritoryAssignment'] as $permission) {
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+    }
+    $this->actingAs($user);
+
+    ($this->assign)();
+
+    Livewire::test(ManageTerritoryAssignments::class)
+        ->mountAction('create')
+        ->fillForm([
+            'ended_at' => now()->subMonth(),
+            'territory_id' => $this->territory->id,
+            'assignee_id' => $this->assignee->id,
+            'started_at' => now()->subMonths(3),
+        ])
+        ->fillForm(['ended_at' => null])
+        ->callMountedAction()
+        ->assertHasFormErrors();
+
+    expect($this->territory->assignments()->count())->toBe(1);
+});
+
 test('the assignment form rejects dates in the future or an end before the start', function (string $action, array $daysFromNow, string $field, string $rule, string $message) {
     $user = User::factory()->create();
     foreach (['ViewAny:TerritoryAssignment', 'View:TerritoryAssignment', 'Create:TerritoryAssignment', 'Update:TerritoryAssignment'] as $permission) {

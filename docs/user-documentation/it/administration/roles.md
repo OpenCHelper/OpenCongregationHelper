@@ -38,7 +38,7 @@ Ogni risorsa ha i permessi delle azioni che offre:
 | **View Any** | aprire l'elenco di quella risorsa | tutte |
 | **View** | aprire i dettagli di un record | tutte |
 | **Create** / **Update** | creare, modificare i record | tutte (*Reparto* solo **Update**) |
-| **Delete** | eliminare un record | tutte tranne *Reparto* e *Pubblicazioni periodiche* |
+| **Delete** | eliminare un record | tutte tranne *Reparto* e *Proclamatore Che Riceve Pubblicazioni* |
 | **Delete Any** | eliminare insieme i record selezionati | Territorio, Zona, Assegnazione, Campagna, Utente, Poster, Richiesta, Tag, Ruolo |
 | **Restore**, **Force Delete** (e le versioni *Any*) | ripristinare i record eliminati, eliminarli definitivamente | Territorio, Zona, Assegnazione, Campagna |
 | **Reorder** | cambiare l'ordine dell'elenco | Pubblicazione |
@@ -48,9 +48,9 @@ momento. Il registro delle attività e quello delle email non hanno permessi: so
 
 Alcuni permessi hanno un significato particolare:
 
-- **Create** su *Territory Assignment* permette di **assegnare** i territori, **Update** permette di **riconsegnarli**;
-- senza **View Any** su *Territory Assignment*, l'utente vede solo **le proprie** assegnazioni;
-- **View Any** su *Territory* mostra le statistiche, la copertura del territorio e la mappa nella
+- **Create** su *Assegnazione* permette di **assegnare** i territori, **Update** permette di **riconsegnarli**;
+- senza **View Any** su *Assegnazione*, l'utente vede solo **le proprie** assegnazioni;
+- **View Any** su *Territorio* mostra le statistiche, la copertura del territorio e la mappa nella
   [dashboard](../basics/dashboard).
 
 Le pagine non hanno permessi propri: tutti possono aprire il proprio [profilo](../basics/profile), e solo i super

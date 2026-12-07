@@ -754,8 +754,11 @@ test('the background tasks step saves the queue and tells how to run the tasks',
         ->assertSee('X-Cron-Token: cron-token')
         // With the sync queue there is no worker to run
         ->assertDontSee('artisan queue:work --stop-when-empty')
+        ->assertDontSee(url('/api/artisan/queue/process'))
         ->fillForm(['queue_connection' => 'database'])
         ->assertSee('artisan queue:work --stop-when-empty')
+        // Called every minute, the endpoint processes up to 10 jobs each time, within a typical PHP time limit
+        ->assertSee(url('/api/artisan/queue/process?maxJobs=10&maxTime=25'))
         ->goToWizardStep(4)
         ->assertHasNoFormErrors()
         ->assertWizardCurrentStep(4);

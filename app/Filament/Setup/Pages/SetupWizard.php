@@ -159,13 +159,6 @@ class SetupWizard extends Page
     ];
 
     /**
-     * The mailers that keep the emails instead of sending them.
-     *
-     * @var list<string>
-     */
-    public const NOT_SENDING_MAILERS = ['log', 'array'];
-
-    /**
      * The keys of the push notifications, created by the Configuration step when both are missing.
      *
      * @var list<string>
@@ -770,7 +763,7 @@ class SetupWizard extends Page
                                 View::make('filament.setup.tasks-without-shell')
                                     ->viewData(fn (Get $get): array => [
                                         'schedulerUrl' => $this->applicationUrl().'/api/artisan/schedule/process',
-                                        'queueUrl' => self::chosenQueue($get) === 'sync' ? null : $this->applicationUrl().'/api/artisan/queue/process',
+                                        'queueUrl' => self::chosenQueue($get) === 'sync' ? null : $this->applicationUrl().'/api/artisan/queue/process?maxJobs=10&maxTime=25',
                                         'token' => $this->currentEnvironmentValue('ARTISAN_CRON_TOKEN'),
                                     ]),
                                 // Opt-in: without their secret, the addresses stay off
@@ -1529,7 +1522,7 @@ class SetupWizard extends Page
      */
     public static function mailerDoesNotSend(): bool
     {
-        return in_array(config('mail.default'), self::NOT_SENDING_MAILERS, true);
+        return in_array(config('mail.default'), InstallationChecks::NON_DELIVERING_MAILERS, true);
     }
 
     /**
