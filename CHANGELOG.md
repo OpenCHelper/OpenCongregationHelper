@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it needs no Composer nor Node.js.
 - **Territories**: the users who cannot see all the assignments (e.g. the publishers) can open the **Assignment
   History** tab of the territories assigned to them, now or in the past: it lists only their own assignments, each
-  opening its page, where they can ask to return the territory.
+  opening its page, where they can ask to return the territory
+  ([#138](https://github.com/OpenCHelper/OpenCongregationHelper/pull/138)).
 
 ### Changed
 
