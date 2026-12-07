@@ -72,8 +72,5 @@ jobs:
         INITIAL_ROOT_USERNAME='Root User'
         INITIAL_ROOT_USERMAIL='root@example.com'
         DEMO_PREFILL_LOGIN_CREDENTIALS=true
-        # Last resort: Altervista does not publish the addresses of its proxies, which terminate HTTPS. Any client can
-        # then choose the IP address and the scheme the application sees: accepted for a demo with dummy data
-        TRUSTED_PROXIES='*'
     # The FTP credentials are the secrets of the GitHub environment
     secrets: inherit

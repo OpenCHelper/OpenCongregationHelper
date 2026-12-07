@@ -102,8 +102,8 @@ Other installations call it from their own repository.
 
 This site itself, along with all the PR previews, is hosted on Altervista. Its deployments pass the settings of the
 space: the `av-php82` PHP handler (`av-php83` for PHP 8.3, and so on: update it with `.php-version`, or set the
-`SPACE_PHP_HANDLER` repository variable), the `my_<username>` database and `TRUSTED_PROXIES="*"`, as Altervista does
-not publish the addresses of its proxies (a last resort, accepted for demos with dummy data: see the setup guide).
+`SPACE_PHP_HANDLER` repository variable) and the `my_<username>` database. `TRUSTED_PROXIES` stays empty: Altervista
+already gives the application the address of each visitor.
 
 | Workflow | Deploys to |
 | --- | --- |
@@ -124,6 +124,5 @@ the preview right away; the opt-out label wins over the opt-in one. The workflow
 missing. While the last commit of a PR has `[skip ci]` in its message, GitHub ignores its label changes: run the
 workflow manually instead (`deploy` or `destroy` action, with the number of the PR).
 
-An installation on Altervista calls the reusable workflow with `php-handler: av-php82`, and the `TRUSTED_PROXIES` above
-in its `.env`.
+An installation on Altervista calls the reusable workflow with `php-handler: av-php82`.
 

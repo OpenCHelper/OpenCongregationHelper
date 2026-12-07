@@ -69,10 +69,6 @@ env:
   #     account, `my_<FTP username>`, user `<FTP username>`, no password (only reachable from the server itself).
   php_handler: ${{ vars.SPACE_PHP_HANDLER || 'av-php82' }}
   default_db_database_prefix: "my_"
-  # Last resort: Altervista does not publish the addresses of its proxies, which terminate HTTPS. Any client can then
-  # choose the IP address and the scheme the previews see: accepted for previews with dummy data
-  # TEMPORARY (revert before merging): no trusted proxy, to see the warning of the setup wizard. Restore "*"
-  trusted_proxies: ""
   # Tables of the previews are prefixed with `p<N>_`, which must stay within 6 characters (see `SpaceDeployer`)
   max_pr_number: 9999
   # Folder of the cron jobs of each preview on cron-job.org (followed by the number of the PR), and their schedule: every
@@ -432,7 +428,6 @@ jobs:
           ROOT_EMAIL: ${{ vars.ROOT_EMAIL || 'root@example.com' }}
           ROOT_PASSWORD: ${{ secrets.ROOT_PASSWORD }}
           DEFAULT_DB_DATABASE_PREFIX: ${{ env.default_db_database_prefix }}
-          TRUSTED_PROXIES: ${{ env.trusted_proxies }}
         run: |
           # By default, the database of the space (see `env` at the top)
           DB_DATABASE="${DB_DATABASE:-${DEFAULT_DB_DATABASE_PREFIX}${FTP_USERNAME}}"
@@ -487,7 +482,6 @@ jobs:
           INITIAL_ROOT_USERMAIL='${ROOT_EMAIL}'
           INITIAL_ROOT_PASSWORD='${ROOT_PASSWORD}'
           DEMO_PREFILL_LOGIN_CREDENTIALS=true
-          TRUSTED_PROXIES='${TRUSTED_PROXIES}'
           # TEMPORARY (revert before merging): the preview opens the setup wizard, unlocked by this fixed token
           SETUP_TOKEN='preview-setup-token'
           EOF
