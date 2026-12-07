@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureNotImpersonatingForOAuth;
 use App\Http\Middleware\RedirectToSetupWizard;
 use App\Http\Middleware\SetSecurityHeaders;
+use App\Http\Middleware\TreatRequestsAsSecure;
 use App\Jobs\DetectStaleAssignments;
 use App\Jobs\RenewPublicationSubscriptions;
 use App\Settings\TerritorySettings;
@@ -30,7 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
             which Laravel recognises as insecure. The proxies listed in
             `TRUSTED_PROXIES` (none by default, see `config/trustedproxy.php`)
             are trusted, so that the visitor's address and scheme are known
-            (the URLs use HTTPS anyway when `APP_URL` does, see
+            (the requests and the URLs use HTTPS anyway when `APP_URL` does,
+            see `TreatRequestsAsSecure` and
             `AppServiceProvider::configureUrlScheme()`).
 
             Where the address of the proxy is not known, `TRUSTED_PROXIES=*`
@@ -59,6 +61,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Anti-framing, MIME sniffing and referrer headers on every response, the API and the health check included
         $middleware->append(SetSecurityHeaders::class);
+
+        // HTTPS requests when `APP_URL` uses it, so that the signed links are valid behind an untrusted proxy
+        $middleware->append(TreatRequestsAsSecure::class);
 
         $middleware->trustProxies(
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,

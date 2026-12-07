@@ -83,6 +83,24 @@ test('URLs use the HTTPS scheme of APP_URL, whatever the proxy, so that the page
         ->assertDontSee('http://opencongregationhelper.example.test', escape: false);
 });
 
+test('the signed links sent by email open behind an untrusted proxy when APP_URL uses HTTPS', function () {
+    config(['trustedproxy.proxies' => null, 'app.url' => 'https://opencongregationhelper.example.test']);
+    (new ReflectionMethod(AppServiceProvider::class, 'configureUrlScheme'))->invoke(app()->getProvider(AppServiceProvider::class));
+    $user = User::factory()->create();
+    Route::get('/trusted-proxy-test/reset-password-url', fn (): string => Filament::getResetPasswordUrl('reset-token', $user));
+
+    $resetPasswordUrl = $this->get('http://opencongregationhelper.example.test/trusted-proxy-test/reset-password-url')
+        ->assertOk()
+        ->getContent();
+
+    expect($resetPasswordUrl)->toStartWith('https://opencongregationhelper.example.test/app/password-reset/reset?');
+
+    // The proxy terminates HTTPS: the request reaches the application over HTTP, with headers it does not trust
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+        ->get(str_replace('https://', 'http://', $resetPasswordUrl), ['X-Forwarded-Proto' => 'https'])
+        ->assertOk();
+});
+
 test('URLs use the HTTPS scheme without an explicit port when the proxy forwards an HTTPS request over port 80 (GH36)', function () {
     $this->get('http://opencongregationhelper.example.test/app/login', ['X-Forwarded-Proto' => 'https'])
         ->assertOk()
