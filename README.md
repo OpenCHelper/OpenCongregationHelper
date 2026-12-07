@@ -87,7 +87,22 @@ the hosting come from its inputs (see their descriptions), e.g.
 - `dotenv`: the `.env` file of the deployment, e.g. with the `TRUSTED_PROXIES` of the hosting (see
   [Behind a reverse proxy](docs/user-documentation/en/setup.md#behind-a-reverse-proxy) in the setup guide).
 
-Other installations call it from their own repository.
+Other installations call it from their own repository, granting it the `id-token: write` permission: whatever ref it
+deploys (e.g. an older release), it runs the deployment actions of its own commit, which it finds from an OIDC token.
+
+```yaml
+jobs:
+  deploy:
+    uses: OpenCHelper/OpenCongregationHelper/.github/workflows/deploy-ftp-reusable.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      repository: OpenCHelper/OpenCongregationHelper
+      ref: v1.0.0
+      environment: PRODUCTION
+    secrets: inherit
+```
 
 ### Example: Altervista
 

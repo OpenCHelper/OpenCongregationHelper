@@ -26,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking**: the reusable deployment workflow `upload-altervista-reusable.yml` is now `deploy-ftp-reusable.yml`,
   with nothing specific to one hosting: it writes the `AddHandler` line only for its `php-handler` input (no longer
   derived from the PHP version, whose `php-version` input is gone), and the new `site-url` input sets the URL of the
-  site, instead of the one derived from the FTP server. Its callers update their `uses:` line and, on Altervista, pass
-  e.g. `php-handler: av-php82`
+  site, instead of the one derived from the FTP server. Its callers update their `uses:` line, grant it the
+  `id-token: write` permission (it runs the deployment actions of its own commit, whatever release it deploys) and, on
+  Altervista, pass e.g. `php-handler: av-php82`
   ([#139](https://github.com/OpenCHelper/OpenCongregationHelper/pull/139)).
 - **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
   (`?maxJobs=10&maxTime=25`, within a typical PHP time limit), and the installation guide documents the parameters of
