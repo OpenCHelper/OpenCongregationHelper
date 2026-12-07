@@ -47,6 +47,8 @@ return [
         'mail' => [
             'label' => 'Email (MAIL_MAILER, MAIL_FROM_ADDRESS)',
             'failed' => 'le email di notifica non possono essere inviate',
+            'not_delivered' => 'il mailer `:mailer` non invia email (inviti, reimpostazioni della password e notifiche finiscono solo nel log): imposta MAIL_MAILER a `failover` (la funzione PHP `mail()`) o `smtp`',
+            'placeholder_sender' => 'le email vengono inviate da :address: imposta MAIL_FROM_ADDRESS a un indirizzo del tuo dominio',
         ],
         'push' => [
             'label' => 'Notifiche push (VAPID_*)',

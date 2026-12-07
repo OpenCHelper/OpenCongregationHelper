@@ -9,6 +9,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Releases**: every release comes with the application ready to upload to a server (`OpenCongregationHelper.zip`
+  and `OpenCongregationHelper.tar.gz`), with the PHP dependencies and the frontend assets already built, so installing
+  it needs no Composer nor Node.js.
+
+### Changed
+
+- The root `.htaccess` no longer has the `AddHandler av-php82 .php` line, which only works on Altervista: add it
+  there by hand. The Altervista deployments write it on their own, for the PHP version of `.php-version` (or of the
+  new `php-version` and `php-handler` inputs of `upload-altervista-reusable.yml`).
+- **Setup wizard**: the queue address for external cron services now processes up to 10 jobs per call
+  (`?maxJobs=10&maxTime=25`, within a typical PHP time limit), and the installation guide documents the parameters of
+  the queue endpoint and recommends calling it every minute, so that notifications to many users are not sent over hours
+  ([#128](https://github.com/OpenCHelper/OpenCongregationHelper/pull/128)).
+- `och:doctor` warns, in production, when the emails are not sent (`MAIL_MAILER` is `log` or `array`) or are still sent
+  from `hello@example.com`; the setup guide now sets both in the minimal configuration
+  ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
+
+### Fixed
+
+- **User guide**: the Setup guide lists the PHP extensions that the setup wizard and `och:doctor` require, with
+  SQLite always needed, instead of a partial list that also asked for `gd`.
+- **Setup guide**: hosts without a shell are told to call the scheduled jobs endpoint every minute, not every hour,
+  which could skip the weekly reminders and the renewal of the publications
+  ([#124](https://github.com/OpenCHelper/OpenCongregationHelper/pull/124)).
+- **Territories**: the uploaded image of a territory shows its name and its open, download and edit buttons again,
+  instead of an empty box ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
+- **Requests**: the chart of the copies requested and delivered no longer shows a month twice and skips another
+  on the last days of a month ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
+- **User guide**: the screenshots that showed an older version of the application (old name and menu, removed
+  buttons and fields) match the current one again, in English and Italian, and the guide for publishers has a
+  screenshot of what a publisher sees ([#130](https://github.com/OpenCHelper/OpenCongregationHelper/pull/130)).
+- **User guide**: the Roles and permissions page names the resources as the role form does (e.g. *Assignment*,
+  *Zone*, *Publisher Receiving Publications*), and its Italian version no longer mixes in English names.
+
+## [1.0.0-rc1] - 2026-11-27
+
+### Added
+
 - **Users**: in production, the root user can hand its role over to another super administrator who can log in, with
   **Make root user** on their page after confirming its password; the former root user stays a super administrator,
   and the protections of the root user move to the new one
@@ -30,11 +68,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#114](https://github.com/OpenCHelper/OpenCongregationHelper/pull/114)).
 - **End-to-end tests**: browser tests of every feature of the app and of the main workflows (e.g. a zone, then a
   territory in it, assigned and returned), run on every pull request on MySQL (the setup wizard on SQLite and MySQL),
-  while the unit and feature tests run on MySQL and SQLite; a failed test keeps a video and a trace to replay it
+  while the unit and feature tests run on MySQL and SQLite; the ones for phones run on Android and on iPhone (Safari's
+  engine), and a failed test keeps a video and a trace to replay it
   ([#116](https://github.com/OpenCHelper/OpenCongregationHelper/pull/116),
-  [#117](https://github.com/OpenCHelper/OpenCongregationHelper/pull/117)).
+  [#117](https://github.com/OpenCHelper/OpenCongregationHelper/pull/117),
+  [#118](https://github.com/OpenCHelper/OpenCongregationHelper/pull/118)).
 - The busy timeout and the journal mode of SQLite can be set with `DB_BUSY_TIMEOUT` and `DB_JOURNAL_MODE`
   ([#116](https://github.com/OpenCHelper/OpenCongregationHelper/pull/116)).
+- **User guide**: the new **Backup and restore** page explains what to back up (database, `.env`, uploaded files and
+  keys of the AI assistants), how and how often, with or without shell access, and how to restore a backup
+  ([#119](https://github.com/OpenCHelper/OpenCongregationHelper/pull/119)).
 
 ### Changed
 
@@ -98,6 +141,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **super_admin** role, nor be deleted (from the list, its page or its profile), and the **super_admin** role can no
   longer be deleted, renamed or moved to another guard. In production, the profile of the root user no longer offers
   to delete the account, which always failed ([#113](https://github.com/OpenCHelper/OpenCongregationHelper/pull/113)).
+- **Migrations**: the settings migrations can be rolled back, so that running the migrations again after a
+  `migrate:rollback` no longer fails because a setting already exists
+  ([#119](https://github.com/OpenCHelper/OpenCongregationHelper/pull/119)).
+- `scripts/remote_artisan.sh` runs on macOS too (`#!/usr/bin/env bash`)
+  ([#119](https://github.com/OpenCHelper/OpenCongregationHelper/pull/119)).
 - **Territory maps**: the lines drawn on the map of a territory (e.g. a street to work) are now shown on the assignment
   page, on the shared page and on the dashboard, as are the areas split in two with **Cut Layers**; they were shown
   only on the territory's own map. The **Draw Text** tool is removed.
@@ -172,7 +220,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The public `/guest` address no longer shows a dashboard with the Filament version: it redirects to the welcome page
   ([#79](https://github.com/OpenCHelper/OpenCongregationHelper/pull/79)).
 - Opening **Share** on an assignment no longer publishes a link: it is created only with the new **Create link**
-  button. Returned or deleted assignments can no longer be shared, and their leftover links stop working
+  button. Returned or deleted assignments can no longer be shared, and their leftover links stop working. An
+  assignment has one link at most: the database update keeps only the oldest link of each one, deleting the others
   ([#72](https://github.com/OpenCHelper/OpenCongregationHelper/pull/72)).
 - The unused `/api` endpoints (`/api/user`, `/api/assignees`, `/api/assignments`, `/api/territories`, `/api/zones`)
   are removed: they returned whole user and assignment records

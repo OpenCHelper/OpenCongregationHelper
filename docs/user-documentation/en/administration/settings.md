@@ -53,7 +53,7 @@ them to scale while you type:
   assignees of the assignments out for too long. The members of the territory department (see
   **Departments**) receive a summary of all of them by email and in the app at the same time. They are sent only if
   the scheduler is running at that time, as a cron job or as a long-running process (e.g. with Supervisor); on a
-  hosting without cron, the external service must call it then (see the [Setup guide](../setup));
+  hosting without cron, the external service must call it every minute (see the [Setup guide](../setup));
 - the **Recipients of the summary**: all the members of the territory department (default) or only its overseers.
 
 Under **Assignment frequency** you choose how the **Assignment frequency** of the [dashboard map](../basics/dashboard)
