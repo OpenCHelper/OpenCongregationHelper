@@ -102,7 +102,9 @@ of its returned assignments; assignments still in progress are not counted.
 ![Territory details](/docs/user-documentation/en/territories/assets/territory-view.webp)
 
 The **Assignment History** tab lists every assignment of the territory, from the most recent. By default it only shows
-the assignment in progress: remove the *Assignment Status* filter to see all of them.
+the assignment in progress: remove the *Assignment Status* filter to see all of them. The users who cannot see all the
+assignments (e.g. the publishers) have the tab only in the territories assigned to them, now or in the past, with their
+own assignments.
 
 ![Assignment history of a territory](/docs/user-documentation/en/territories/assets/territory-assignment-history.webp)
 

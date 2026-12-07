@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Releases**: every release comes with the application ready to upload to a server (`OpenCongregationHelper.zip`
   and `OpenCongregationHelper.tar.gz`), with the PHP dependencies and the frontend assets already built, so installing
   it needs no Composer nor Node.js.
+- **Territories**: the users who cannot see all the assignments (e.g. the publishers) can open the **Assignment
+  History** tab of the territories assigned to them, now or in the past: it lists only their own assignments, each
+  opening its page, where they can ask to return the territory.
 
 ### Changed
 

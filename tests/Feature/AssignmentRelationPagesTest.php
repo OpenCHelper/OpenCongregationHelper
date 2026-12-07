@@ -80,6 +80,59 @@ test('assignments listed through a relationship are scoped to the current user',
         ->toEqualCanonicalizing([$ownAssignment->id, $otherAssignment->id]);
 });
 
+test('the assignees open the assignments page of their territories, with their own assignments only', function () {
+    $user = actingAsUserAllowedTo(['View:Territory', 'ViewAny:Territory']);
+
+    $ownAssignment = TerritoryAssignment::factory()->create([
+        'territory_id' => $this->territory->id,
+        'assignee_id' => $user->id,
+        'ended_at' => now()->subDay(),
+    ]);
+    $otherAssignment = TerritoryAssignment::factory()->create([
+        'territory_id' => $this->territory->id,
+        'assignee_id' => $this->assignee->id,
+        'ended_at' => null,
+    ]);
+
+    expect(ManageTerritoryAssignments::canAccess(['record' => $this->territory]))->toBeTrue();
+
+    Livewire::test(ManageTerritoryAssignments::class, ['record' => $this->territory->id])
+        ->assertOk()
+        ->filterTable('ended_at', null)
+        ->assertCanSeeTableRecords([$ownAssignment])
+        ->assertCanNotSeeTableRecords([$otherAssignment])
+        ->assertTableActionHidden('edit', $ownAssignment)
+        ->assertTableActionHidden('delete', $ownAssignment);
+});
+
+test('the assignments page of a territory stays closed to the users who never had it', function () {
+    actingAsUserAllowedTo(['View:Territory', 'ViewAny:Territory']);
+
+    TerritoryAssignment::factory()->create([
+        'territory_id' => $this->territory->id,
+        'assignee_id' => $this->assignee->id,
+        'ended_at' => null,
+    ]);
+
+    expect(ManageTerritoryAssignments::canAccess(['record' => $this->territory]))->toBeFalse();
+
+    Livewire::test(ManageTerritoryAssignments::class, ['record' => $this->territory->id])
+        ->assertForbidden();
+});
+
+test('the assignees cannot open the assignments page of a territory they are not allowed to view', function () {
+    $user = actingAsUserAllowedTo([]);
+
+    TerritoryAssignment::factory()->create([
+        'territory_id' => $this->territory->id,
+        'assignee_id' => $user->id,
+        'ended_at' => null,
+    ]);
+
+    Livewire::test(ManageTerritoryAssignments::class, ['record' => $this->territory->id])
+        ->assertForbidden();
+});
+
 test('the territory assignments page lists every assignment for users allowed to list them', function () {
     $assignments = TerritoryAssignment::factory()->count(2)->sequence(
         ['ended_at' => now()->subDays(2)],
