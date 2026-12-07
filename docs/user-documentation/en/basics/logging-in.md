@@ -20,6 +20,13 @@ The home page of the application describes the project and has three links: **Gu
 
 ![Login page](/docs/user-documentation/en/basics/assets/login.webp)
 
+After 10 failed attempts with the same email address in 15 minutes, you must wait before trying again, whichever
+device you use.
+
+If the administrators require the email confirmation (see [Settings](../administration/settings#security)) and your
+address is not confirmed yet, after signing in you are asked to confirm it, from the link sent to you by email, before
+you can open any page.
+
 > ℹ️ **Note:** accounts are created by an administrator: there is no self-registration. When you are given access, you
 > receive an email: click **Choose password** in it to choose your password. If you do not have an account, ask the
 > person who manages the territories in your congregation.

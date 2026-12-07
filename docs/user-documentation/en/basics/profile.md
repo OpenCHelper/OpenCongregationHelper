@@ -15,7 +15,9 @@ Open the user menu (your initials in the top right corner) and click **Profile**
 - **First name**, **Last name** and **Email**.
 - **Preferred language**: the language of the emails and notifications you receive.
 
-Click **Save** to apply the changes.
+Click **Save** to apply the changes. If you change an **Email** you had already confirmed, a link to confirm the new
+address is sent to it: when the administrators require the confirmation (see
+[Settings](../administration/settings#security)), you cannot open any page until you click it.
 
 ## Contact information
 
@@ -104,5 +106,8 @@ Permanently deletes your account. This cannot be undone.
 
 If territories have ever been assigned to you, your account cannot be deleted: their history would be lost with it.
 Ask an administrator to disable your access instead.
+
+If you are the only super administrator who can log in, give the **super_admin** role to another user before deleting
+your account.
 
 > ⚠️ **Warning:** the root user (the first user created during the installation, unless it handed its role over) can never be deleted.

@@ -15,7 +15,9 @@ Apri il menu utente (le tue iniziali in alto a destra) e clicca **Profilo**.
 - **Nome**, **Cognome** ed **Email**.
 - **Lingua preferita**: la lingua delle email e delle notifiche che ricevi.
 
-Clicca **Salva** per applicare le modifiche.
+Clicca **Salva** per applicare le modifiche. Se cambi un'**Email** che avevi già confermato, al nuovo indirizzo viene
+inviato un link per confermarlo: quando gli amministratori richiedono la conferma (vedi
+[Impostazioni](../administration/settings#sicurezza)), non puoi aprire nessuna pagina finché non lo clicchi.
 
 ## Informazioni di contatto
 
@@ -105,5 +107,8 @@ Elimina definitivamente il tuo account. L'operazione non può essere annullata.
 
 Se ti sono stati assegnati dei territori, il tuo account non può essere eliminato: con esso andrebbe persa la loro
 storia. Chiedi invece a un amministratore di disabilitare il tuo accesso.
+
+Se sei l'unico super amministratore che può accedere, assegna il ruolo **super_admin** a un altro utente prima di
+eliminare il tuo account.
 
 > ⚠️ **Attenzione:** l'utente root (il primo utente creato durante l'installazione, se non ha ceduto il ruolo) non può mai essere eliminato.
