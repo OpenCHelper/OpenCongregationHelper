@@ -24,6 +24,10 @@ jobs:
   deploy:
     needs: linter
     uses: ./.github/workflows/deploy-ftp-reusable.yml
+    permissions:
+      contents: read
+      # The reusable workflow finds its own commit from an OIDC token
+      id-token: write
     with:
       environment: Nightly
       label: Nightly

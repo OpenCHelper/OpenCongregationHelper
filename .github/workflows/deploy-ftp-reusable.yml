@@ -126,6 +126,8 @@ on:
 
 permissions:
   contents: read
+  # The OIDC token telling the commit of this workflow (see "Find the commit of this workflow"): callers grant it too
+  id-token: write
 
 env:
   node_version: "20.x"
@@ -148,6 +150,34 @@ jobs:
           repository: ${{ inputs.repository || github.repository }}
           ref: ${{ inputs.ref }}
           fetch-depth: 0
+
+      # The actions and scripts of the deployment come from the commit of this workflow, not from the deployed ref
+      # (e.g. an older release, whose actions may have other names or inputs), so that any ref can be deployed with it.
+      # A called workflow cannot read its own commit from its contexts (`github` is the caller's): it is taken from the
+      # `job_workflow_ref` and `job_workflow_sha` claims of an OIDC token, hence the `id-token: write` permission.
+      - name: Find the commit of this workflow
+        id: deploy-workflow
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const token = await core.getIDToken();
+            const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+            const repository = claims.job_workflow_ref.split('/').slice(0, 2).join('/');
+            core.info(`Deployment actions of ${repository} at ${claims.job_workflow_sha}`);
+            core.setOutput('repository', repository);
+            core.setOutput('sha', claims.job_workflow_sha);
+
+      # Left out of the uploaded files
+      - name: Checkout the deployment actions
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ steps.deploy-workflow.outputs.repository }}
+          ref: ${{ steps.deploy-workflow.outputs.sha }}
+          path: .deploy-workflow
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            scripts
 
       - name: Get Artisan required data
         id: artisan-required-data
@@ -194,7 +224,7 @@ jobs:
           echo "handler=${PHP_HANDLER_INPUT}" >> "$GITHUB_OUTPUT"
 
       - name: Build application
-        uses: ./.github/actions/build-application
+        uses: ./.deploy-workflow/.github/actions/build-application
         with:
           install-dev-dependencies: ${{ inputs.install-dev-dependencies }}
           node-version: ${{ env.node_version }}
@@ -293,10 +323,10 @@ jobs:
         run: |
           {
             echo "app<<EOF_NEVER_DEPLOYED"
-            scripts/git_ftp_ignore_globs.sh .git-ftp-ignore app
+            .deploy-workflow/scripts/git_ftp_ignore_globs.sh .git-ftp-ignore app
             echo "EOF_NEVER_DEPLOYED"
             echo "vendor<<EOF_NEVER_DEPLOYED"
-            scripts/git_ftp_ignore_globs.sh .git-ftp-ignore vendor
+            .deploy-workflow/scripts/git_ftp_ignore_globs.sh .git-ftp-ignore vendor
             echo "EOF_NEVER_DEPLOYED"
           } >> "$GITHUB_OUTPUT"
 
@@ -344,6 +374,7 @@ jobs:
             vendor
             vendor/**
             **/node_modules/**
+            .deploy-workflow/**
             ${{ steps.never-deployed.outputs.app }}
 
       # Separate FTP deploy so that if it fails, the application is still deployed
@@ -387,7 +418,7 @@ jobs:
       - name: Deploy as a single archive
         if: inputs.environment-folder != ''
         timeout-minutes: 60
-        uses: ./.github/actions/ftp-archive-deploy
+        uses: ./.deploy-workflow/.github/actions/ftp-archive-deploy
         with:
           ftp-server: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
           ftp-username: ${{ vars.FTP_USERNAME || secrets.FTP_USERNAME }}
@@ -399,6 +430,7 @@ jobs:
           default-environment: ${{ vars.SPACE_DEFAULT_ENVIRONMENT }}
           php-handler: ${{ steps.php-handler.outputs.handler }}
           router-previews: ${{ inputs.router-previews }}
+          exclude: .deploy-workflow/*
           # `.env` is managed on the server (unless written by the build, see the `dotenv` input), and the files of the
           # environment survive its releases, as do the keys of the AI assistants unless the database is reset (new keys
           # would disconnect every assistant; missing ones are created by `och:post-deploy`)
@@ -413,7 +445,7 @@ jobs:
 
       - name: Clear cache
         if: inputs.environment-folder == ''
-        uses: ./.github/actions/ftp-clear-cache
+        uses: ./.deploy-workflow/.github/actions/ftp-clear-cache
         with:
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
           ftp-username: ${{ vars.FTP_USERNAME || secrets.FTP_USERNAME }}
@@ -421,7 +453,7 @@ jobs:
 
       - name: Find remote environment
         id: remote-env-raw
-        uses: ./.github/actions/remote-artisan
+        uses: ./.deploy-workflow/.github/actions/remote-artisan
         with:
           url: ${{ steps.artisan-required-data.outputs.artisan-base-url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
@@ -448,7 +480,7 @@ jobs:
           echo "app_environment=$parsed_environment" >> "$GITHUB_OUTPUT"
 
       - name: Run Artisan commands
-        uses: ./.github/actions/remote-artisan
+        uses: ./.deploy-workflow/.github/actions/remote-artisan
         with:
           url: ${{ steps.artisan-required-data.outputs.artisan-base-url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
@@ -516,7 +548,7 @@ jobs:
 
       - name: Run Artisan commands
         id: run-artisan
-        uses: ./.github/actions/remote-artisan
+        uses: ./.deploy-workflow/.github/actions/remote-artisan
         with:
           url: ${{ steps.artisan-required-data.outputs.artisan-base-url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
