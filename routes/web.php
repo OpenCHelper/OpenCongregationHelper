@@ -32,7 +32,7 @@ if (Features::enabled(Features::registration())) {
     Route::redirect('/register', '/app/register')->name('register');
 }
 
-// Files of the `public` disk, reached only when the web server cannot follow the `public/storage` link (e.g. Altervista)
+// Files of the `public` disk, reached only when the web server cannot follow the `public/storage` link (e.g. on some shared hostings)
 Route::get('/storage/{path}', PublicStorageController::class)->where('path', '.*')->name('storage.public');
 
 Route::redirect('/dashboard', '/app')->name('dashboard');

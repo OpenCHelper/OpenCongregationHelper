@@ -50,7 +50,7 @@
 #                                       format: one shell glob per line, matched against the whole path, `*` also
 #                                       matching `/`; `#` comments (`create-archive`; they also apply to `--include`)
 #   --default-environment <folder>      Router: folder serving the site without subdomain (and `www.`); none: 404
-#   --php-handler <handler>             Router: PHP handler of the space (e.g. `av-php82` on Altervista)
+#   --php-handler <handler>             Router: PHP handler of the space (`AddHandler`); none: no line
 #   --document-root <folder>            Router: document root inside each environment (default: `public`; `.` for
 #                                       the folder of the environment itself)
 #   --repository-url <url>              Router: repository of the PRs, linked from the page of the missing previews

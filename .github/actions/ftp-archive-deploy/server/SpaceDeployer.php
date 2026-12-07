@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 /**
- * Server side of the deployments to an Altervista space hosting several environments (see the README): the PR
+ * Server side of the deployments to a web space hosting several environments (see the README): the PR
  * previews (`.github/workflows/deploy-preview.yml`) and the environments living in a folder of their own, like TEST.
  *
- * Altervista only offers FTP, which takes hours to upload the ~20k files of a release one by one: the release is
+ * Some hostings only offer FTP, which takes hours to upload the ~20k files of a release one by one: the release is
  * uploaded as a single archive instead, and this class unpacks it on the server and then swaps the folders. No request
  * runs longer than a time budget, which stays well within the PHP execution time limit: the long tasks (unpacking an
  * archive, deleting a release) are split in batches, each request saying where the next one has to resume, and every

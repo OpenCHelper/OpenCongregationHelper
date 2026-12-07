@@ -132,13 +132,13 @@ ignored by git):
 
 ```dotenv
 # .act/.vars
-FTP_SERVER=ftp.{username}.altervista.org
+FTP_SERVER=ftp.example.org
 FTP_USERNAME={username}
 
 # Router of the space
 SPACE_DEFAULT_ENVIRONMENT=demo
-# Optional: by default `av-php<major><minor>`, from the `.php-version` file
-# SPACE_PHP_HANDLER=av-php82
+# Optional: PHP handler of the space (on Altervista, by default `av-php82`)
+# SPACE_PHP_HANDLER=av-php83
 ```
 
 ```dotenv
@@ -160,7 +160,7 @@ CRON_JOB_ORG_API_KEY=MyCronJobOrgApiKey
   `docs/user-documentation/` (shipped in the app). While the last commit of a pull request has it, GitHub runs none of
   its workflows, so the required checks are missing and the pull request cannot be merged until a later commit.
 - Each pull request can get a preview, deployed and removed with the `preview: on` and `preview: off` labels (see
-  [Altervista](README.md#altervista) in the README).
+  [Example: Altervista](README.md#example-altervista) in the README).
 
 ## Checks
 

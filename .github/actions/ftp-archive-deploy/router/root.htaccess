@@ -8,7 +8,7 @@
 # The requests go straight to the document root of each environment (`{{DOCUMENT_ROOT}}`), never through the other
 # folders of the application: `/app` must not reach the `app/` folder of the source code. A missing folder is a 404.
 #
-# Shared hostings like Altervista reject some directives in `.htaccess` files (e.g. `Header`), failing every request
+# Some shared hostings reject some directives in `.htaccess` files (e.g. `Header`), failing every request
 # with an error 500: add only the ones they allow.
 {{PHP_HANDLER}}
 Options -Indexes

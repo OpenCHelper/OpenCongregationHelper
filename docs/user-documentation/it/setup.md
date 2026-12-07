@@ -76,7 +76,7 @@ precedente.
 | `APP_LOCALE` | Lingua predefinita (`en`, `it` o `es`). Ogni utente può poi scegliere la propria lingua. |
 | `APP_TIMEZONE` | Fuso orario usato per mostrare le date, e in cui si contano il giorno e l'ora dei promemoria settimanali (vedi le pagine [Impostazioni](administration/settings)) e l'ora del rinnovo giornaliero delle pubblicazioni (alle 9:00). |
 | `DB_PREFIX` / `DB_ENGINE` | Prefisso delle tabelle e motore di archiviazione, facoltativi, utili sui database condivisi: `db:wipe` e `migrate:fresh` eliminano allora solo le tabelle con questo prefisso. |
-| `TRUSTED_PROXIES` | Indirizzi (o intervalli CIDR, separati da virgole) dei reverse proxy davanti all'applicazione, di cui ci si fida per le intestazioni `X-Forwarded-For` e `X-Forwarded-Proto`. Predefinito: `*` (qualsiasi peer, necessario quando l'indirizzo del proxy non è noto, es. su Altervista); lasciala vuota quando l'applicazione è raggiunta direttamente, senza proxy. |
+| `TRUSTED_PROXIES` | Indirizzi (o intervalli CIDR, separati da virgole) dei reverse proxy davanti all'applicazione, di cui ci si fida per le intestazioni `X-Forwarded-For` e `X-Forwarded-Proto`. Vuota come predefinito: l'applicazione è raggiunta direttamente, senza proxy. Vedi [Dietro un reverse proxy](#dietro-un-reverse-proxy). |
 | `INITIAL_ROOT_USERNAME`, `INITIAL_ROOT_USERMAIL`, `INITIAL_ROOT_PASSWORD` | Nome (nome e cognome separati da uno spazio), email e password dell'utente **root**, creato da `och:install` quando il database non ha ancora utenti. La password segue le stesse regole delle password scelte dagli utenti (vedi `PASSWORD_LEAK_CHECK`): `och:install` e `och:recover-root` rifiutano una password che non le rispetta, oppure ne chiedono un'altra se eseguiti da terminale. |
 | `PASSWORD_LEAK_CHECK` | Quando `APP_ENV` è `production`, le password devono avere almeno 12 caratteri (8 altrove). Se è `true`, non devono nemmeno comparire in fughe di dati note: vengono verificate con [Have I Been Pwned](https://haveibeenpwned.com/Passwords), inviando ad `api.pwnedpasswords.com` solo i primi 5 caratteri del loro hash SHA-1. Se il servizio non risponde entro 5 secondi la password viene accettata. Predefinito: `true` in produzione (impostala a `false` sui server che non possono raggiungere il servizio) e `false` altrove. I super amministratori possono cambiarla dalle [impostazioni di sicurezza](administration/settings#sicurezza). |
 | `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Come vengono inviate le email. `failover` prova prima la funzione nativa `mail()` di PHP e in caso di errore scrive l'email nel log; `smtp` usa `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD` di un server SMTP. Se non impostati, `MAIL_MAILER` è `log` (le email, inviti e reimpostazioni della password compresi, vengono solo scritte nel file di log, mai inviate) e `MAIL_FROM_ADDRESS` è `hello@example.com`: in produzione, `och:doctor` li segnala entrambi. |
@@ -114,16 +114,44 @@ La cartella `node_modules/` non serve sul server.
 La **document root** del sito deve essere la cartella `public/`: solo i suoi file devono essere raggiungibili dal web,
 mentre `.env` e `storage/` non devono esserlo.
 
-Se l'hosting non permette di cambiarla (come su Altervista), metti comunque l'applicazione nella cartella del sito: il
+Se l'hosting non permette di cambiarla (come su alcuni hosting condivisi), metti comunque l'applicazione nella cartella del sito: il
 suo `.htaccess` principale manda ogni richiesta a `public/`. Serve Apache con `mod_rewrite`; senza, il `.htaccess`
 blocca ogni richiesta, così che `.env` e gli altri file non vengano mai serviti. Gli altri server web (es. nginx)
 devono puntare la document root a `public/`.
 
-Su **Altervista**, con l'applicazione nella cartella del sito, aggiungi anche la riga `AddHandler av-php82 .php`
-all'inizio del `.htaccess` principale: fa eseguire l'applicazione con PHP 8.2 (`av-php83` per la 8.3, e così via).
-Aggiungila solo lì: su ogni altro hosting il server invierebbe i file PHP come testo invece di eseguirli. I
-[workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying) per Altervista la aggiungono da
-soli.
+Alcuni hosting scelgono la versione di PHP con una riga `AddHandler` all'inizio del `.htaccess` principale (su
+Altervista, ad esempio, `AddHandler av-php82 .php` fa eseguire l'applicazione con PHP 8.2, `av-php83` con la 8.3, e così
+via): aggiungi quella indicata dal tuo hosting, e solo lì, perché su ogni altro hosting il server invierebbe i file PHP
+come testo invece di eseguirli. I [workflow di deploy](https://github.com/OpenCHelper/OpenCongregationHelper#deploying)
+la scrivono quando ricevono il suo `php-handler`.
+
+### Dietro un reverse proxy
+
+Molti hosting mettono un reverse proxy (o un bilanciatore di carico) davanti all'applicazione, che riceve le connessioni
+HTTPS dei browser e le inoltra all'applicazione in HTTP semplice. Finché l'applicazione non si fida di quel proxy,
+ignora le intestazioni `X-Forwarded-Proto` e `X-Forwarded-For` che il proxy aggiunge: tutti i visitatori sembrano
+arrivare dall'indirizzo del proxy, così che un utente che sbaglia l'accesso può bloccare tutti. Le pagine, i loro link e i link
+inviati per email usano comunque `https://` finché `APP_URL` inizia così. La procedura di setup e `och:doctor` lo segnalano e
+mostrano l'indirizzo da cui è arrivata la richiesta. Molti hosting condivisi (es. Altervista) passano già
+all'applicazione l'indirizzo di ogni visitatore: lì non serve impostare nulla, e non viene mostrato alcun avviso.
+
+Imposta `TRUSTED_PROXIES` nel file `.env` con gli indirizzi dei proxy, o i loro intervalli CIDR, separati da virgole:
+
+```dotenv
+TRUSTED_PROXIES="10.0.0.1,192.168.0.0/16"
+```
+
+Chiedili al tuo hosting, oppure usa l'indirizzo mostrato dall'avviso, dopo aver verificato che appartiene all'hosting.
+Lascia la variabile vuota quando l'applicazione è raggiunta direttamente, senza proxy.
+
+Solo come ultima risorsa, quando l'hosting non passa l'indirizzo dei visitatori né indica gli indirizzi dei suoi
+proxy, imposta `TRUSTED_PROXIES="*"` per fidarti di qualsiasi proxy.
+
+> ⚠️ **Attenzione:** con `*`, ci si fida delle intestazioni inoltrate inviate da **qualsiasi** client, non solo di
+> quelle del proxy: un client può scegliere l'indirizzo IP che l'applicazione vede (rendendo inaffidabili i log e
+> aggirando i limiti ai tentativi per indirizzo IP, come quello dell'accesso, che per questo è contato anche per email)
+> e lo schema dei link. Usalo solo quando l'applicazione è raggiungibile esclusivamente attraverso il proxy
+> dell'hosting.
 
 ### Dal browser
 
@@ -204,7 +232,7 @@ solo come aggiungerne uno, così che nessun altro possa installare l'applicazion
 > [Backup e ripristino](backup)): se l'aggiornamento non riesce, potrai tornare alla versione precedente.
 
 Sostituisci i file con quelli della nuova versione (vedi [Ottenere i file](#ottenere-i-file)), mantenendo `.env` e
-`storage/` (su Altervista, aggiungi di nuovo la riga `AddHandler` al nuovo `.htaccess` principale, vedi
+`storage/` (se il tuo hosting richiede la riga `AddHandler`, aggiungila di nuovo al nuovo `.htaccess` principale, vedi
 [Server web](#server-web)), poi esegui:
 
 ```shell

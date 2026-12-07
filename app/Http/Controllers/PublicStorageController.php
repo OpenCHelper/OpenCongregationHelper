@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Serves the files of the `public` disk (e.g. the profile photos) when the web server cannot serve them through the
- * `public/storage` link, as on hostings without symbolic links (e.g. Altervista): their requests reach the application.
+ * `public/storage` link, as on some shared hostings without symbolic links: their requests reach the application.
  */
 class PublicStorageController extends Controller
 {

@@ -5,10 +5,10 @@ description: Turns the preview of a pull request on or off with its labels, depl
 
 # PR previews
 
-Each pull request can get a preview, `https://pr-<N>.<site>.altervista.org`, deployed by
+Each pull request can get a preview, `https://pr-<N>.<site>` (the space is on Altervista), deployed by
 `.github/workflows/deploy-preview.yml` with fresh dummy data on every push, and removed when the pull request is closed
-or merged. The workflow's header comment and the README ("Altervista") describe its settings: if they differ from this
-file, they win.
+or merged. The workflow's header comment and the README ("Example: Altervista") describe its settings: if they differ
+from this file, they win.
 
 ## Before creating or updating a pull request
 
