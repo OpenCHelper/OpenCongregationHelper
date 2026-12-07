@@ -34,7 +34,7 @@ return [
         ],
         'trusted_proxy' => [
             'label' => 'Reverse proxy (TRUSTED_PROXIES)',
-            'failed' => 'la richiesta passa da un proxy di cui le intestazioni inoltrate vengono ignorate, quindi i link possono usare http:// e tutti i visitatori condividono il suo indirizzo: aggiungi il suo indirizzo (:address, o quello indicato dal tuo hosting) a TRUSTED_PROXIES nel file .env, vedi la Guida al setup',
+            'failed' => 'la richiesta passa da un proxy di cui le intestazioni inoltrate vengono ignorate, quindi tutti i visitatori sembrano arrivare dal suo indirizzo e gli accessi sbagliati di uno possono bloccare gli altri: aggiungi il suo indirizzo (:address, o quello indicato dal tuo hosting) a TRUSTED_PROXIES nel file .env, vedi la Guida al setup',
         ],
         'debug' => [
             'label' => 'Modalità debug (APP_DEBUG)',

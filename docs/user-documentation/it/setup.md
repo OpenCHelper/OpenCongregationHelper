@@ -129,9 +129,9 @@ la scrivono quando ricevono il suo `php-handler`.
 
 Molti hosting mettono un reverse proxy (o un bilanciatore di carico) davanti all'applicazione, che riceve le connessioni
 HTTPS dei browser e le inoltra all'applicazione in HTTP semplice. Finché l'applicazione non si fida di quel proxy,
-ignora le intestazioni `X-Forwarded-Proto` e `X-Forwarded-For` che il proxy aggiunge: i link delle sue pagine usano
-`http://` (e i browser li bloccano come contenuto misto), e tutti i visitatori sembrano arrivare dall'indirizzo del
-proxy, così che un utente che sbaglia l'accesso può bloccare tutti. La procedura di setup e `och:doctor` lo segnalano e
+ignora le intestazioni `X-Forwarded-Proto` e `X-Forwarded-For` che il proxy aggiunge: tutti i visitatori sembrano
+arrivare dall'indirizzo del proxy, così che un utente che sbaglia l'accesso può bloccare tutti. I link delle pagine
+usano comunque `https://` finché `APP_URL` inizia così. La procedura di setup e `och:doctor` lo segnalano e
 mostrano l'indirizzo da cui è arrivata la richiesta.
 
 Imposta `TRUSTED_PROXIES` nel file `.env` con gli indirizzi dei proxy, o i loro intervalli CIDR, separati da virgole:

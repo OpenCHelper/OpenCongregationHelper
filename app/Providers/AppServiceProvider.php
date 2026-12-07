@@ -47,6 +47,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
@@ -196,6 +197,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureSetup();
 
+        $this->configureUrlScheme();
+
         $this->protectSuperAdminRole();
 
         // Exported cells that a spreadsheet would run as a formula (e.g. a title starting with `=`) are written as text
@@ -217,6 +220,19 @@ class AppServiceProvider extends ServiceProvider
 
         $roleModel::deleting(fn (Model $role): ?bool => $isSuperAdminRole($role) ? false : null);
         $roleModel::updating(fn (Model $role): ?bool => $isSuperAdminRole($role) && $role->isDirty(['name', 'guard_name']) ? false : null);
+    }
+
+    /**
+     * The scheme of the URLs the application generates: HTTPS when `APP_URL` uses it, whatever the scheme of the request.
+     * Behind a reverse proxy that terminates HTTPS (e.g. on shared hosting), the requests reach the application over
+     * HTTP: until the proxy is in `TRUSTED_PROXIES`, the links, assets and Livewire requests would use `http://` and
+     * be blocked by the browsers as mixed content, the setup wizard included.
+     */
+    private function configureUrlScheme(): void
+    {
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
     }
 
     /**

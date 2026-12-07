@@ -34,7 +34,7 @@ return [
         ],
         'trusted_proxy' => [
             'label' => 'Reverse proxy (TRUSTED_PROXIES)',
-            'failed' => 'the request comes through a proxy whose forwarded headers are ignored, so the links may use http:// and every visitor shares its address: add its address (:address, or the one given by your hosting) to TRUSTED_PROXIES in .env, see the Setup guide',
+            'failed' => 'the request comes through a proxy whose forwarded headers are ignored, so every visitor seems to come from its address and the failed sign-ins of one can block the others: add its address (:address, or the one given by your hosting) to TRUSTED_PROXIES in .env, see the Setup guide',
         ],
         'debug' => [
             'label' => 'Debug mode (APP_DEBUG)',

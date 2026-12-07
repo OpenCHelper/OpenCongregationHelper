@@ -29,7 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
             hosting), the requests reach the application over plain HTTP,
             which Laravel recognises as insecure. The proxies listed in
             `TRUSTED_PROXIES` (none by default, see `config/trustedproxy.php`)
-            are trusted, so that the URLs are generated with the HTTPS scheme.
+            are trusted, so that the visitor's address and scheme are known
+            (the URLs use HTTPS anyway when `APP_URL` does, see
+            `AppServiceProvider::configureUrlScheme()`).
 
             Where the address of the proxy is not known, `TRUSTED_PROXIES=*`
             trusts every peer and any client can send these headers: only the

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,17 @@ test('forwarded headers are ignored when no proxy is configured', function () {
     $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
         ->get('/trusted-proxy-test/client-ip', ['X-Forwarded-For' => '5.6.7.8'])
         ->assertContent('10.0.0.1');
+});
+
+test('URLs use the HTTPS scheme of APP_URL, whatever the proxy, so that the pages behind an untrusted one still load', function () {
+    config(['trustedproxy.proxies' => null, 'app.url' => 'https://opencongregationhelper.example.test']);
+    (new ReflectionMethod(AppServiceProvider::class, 'configureUrlScheme'))->invoke(app()->getProvider(AppServiceProvider::class));
+
+    $this->get('http://opencongregationhelper.example.test/app/login')
+        ->assertOk()
+        ->assertSee('href="https://opencongregationhelper.example.test/app/password-reset/request"', escape: false)
+        ->assertSee('data-update-uri="https://opencongregationhelper.example.test/livewire-', escape: false)
+        ->assertDontSee('http://opencongregationhelper.example.test', escape: false);
 });
 
 test('URLs use the HTTPS scheme without an explicit port when the proxy forwards an HTTPS request over port 80 (GH36)', function () {

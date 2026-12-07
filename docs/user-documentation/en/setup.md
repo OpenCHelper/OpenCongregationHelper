@@ -128,9 +128,9 @@ when given its `php-handler`.
 
 Many hostings put a reverse proxy (or a load balancer) in front of the application, which receives the HTTPS
 connections of the browsers and forwards them to the application over plain HTTP. Until the application trusts that
-proxy, it ignores the `X-Forwarded-Proto` and `X-Forwarded-For` headers the proxy adds: the links of its pages use
-`http://` (the browsers then block them as mixed content), and every visitor seems to come from the address of the
-proxy, so that one user failing to sign in can block everybody. The setup wizard and `och:doctor` warn about it and
+proxy, it ignores the `X-Forwarded-Proto` and `X-Forwarded-For` headers the proxy adds: every visitor seems to come
+from the address of the proxy, so that one user failing to sign in can block everybody. The links of the pages still
+use `https://` as long as `APP_URL` starts with it. The setup wizard and `och:doctor` warn about it and
 show the address the request came from.
 
 Set `TRUSTED_PROXIES` in `.env` to the addresses of the proxies, or their CIDR ranges, comma-separated:
