@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `och:doctor` warns, in production, when the emails are not sent (`MAIL_MAILER` is `log` or `array`) or are still sent
   from `hello@example.com`; the setup guide now sets both in the minimal configuration
   ([#127](https://github.com/OpenCHelper/OpenCongregationHelper/pull/127)).
+- **Assignments**: once the **End Date** of a new assignment is filled in, its **Territory** list offers every
+  territory, also those currently out, so that the paper register can be copied in any order; without an end date it
+  still offers only the territories that are not assigned
+  ([#136](https://github.com/OpenCHelper/OpenCongregationHelper/pull/136)).
 
 ### Fixed
 
