@@ -9,5 +9,5 @@ rules:
   secrets-inherit:
     ignore:
       # The reusable deployment workflow reads the secrets of its GitHub environment, which a caller can only pass on
-      # with `secrets: inherit` (see `upload-altervista-reusable.yml`)
+      # with `secrets: inherit` (see `deploy-ftp-reusable.yml`)
       - deploy-nightly.yml

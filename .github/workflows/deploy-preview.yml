@@ -1,14 +1,15 @@
 name: Deploy (PR previews)
 
 # Every open PR gets its own preview (unless turned off, see below), like Vercel/Render:
-# https://pr-<N>.<site>.altervista.org, redeployed with fresh dummy data on every push and removed when the PR is closed
+# https://pr-<N>.<site>, redeployed with fresh dummy data on every push and removed when the PR is closed
 # or merged.
 #
-# All the previews share one Altervista space and database (a dedicated one, or the TEST one: see the README): each one
-# lives in `previews/pr-<N>/` and prefixes its tables with `p<N>_` (`DB_PREFIX`). The release is uploaded through FTP
-# as a single archive and unpacked on the server by the `ftp-archive-deploy` action (`.github/actions/`).
+# All the previews share one web space reachable through FTP (ours is on Altervista, see `env` below) and one database
+# (a dedicated one, or the TEST one: see the README): each one lives in `previews/pr-<N>/` and prefixes its tables with
+# `p<N>_` (`DB_PREFIX`). The release is uploaded through FTP as a single archive and unpacked on the server by the
+# `ftp-archive-deploy` action (`.github/actions/`).
 #
-# Altervista has no cron: cron-job.org runs the scheduler and the queue of each preview, through the jobs of its own
+# The space has no cron: cron-job.org runs the scheduler and the queue of each preview, through the jobs of its own
 # folder, `(Preview) PR-<N>`, created (or updated) on every deployment and deleted with the preview.
 #
 # Settings of the PREVIEW GitHub environment:
@@ -16,11 +17,11 @@ name: Deploy (PR previews)
 #     the previews, which contain them);
 #   - secrets: FTP_PASSWORD, ROOT_PASSWORD (root user of the previews, pre-filled on their login page, so public: never
 #     reuse a real password), CRON_JOB_ORG_API_KEY (API key of cron-job.org);
-#   - optional secrets: DB_DATABASE, DB_USERNAME, DB_PASSWORD (its database, by default the one of the Altervista
-#     account: `my_<FTP username>`, user `<FTP username>`, no password);
+#   - optional secrets: DB_DATABASE, DB_USERNAME, DB_PASSWORD (its database, by default the one of the space, see
+#     `env` below);
 #   - optional variables: ROOT_EMAIL (default: root@example.com), MAX_PREVIEWS (live previews, default: 5).
 # Repository variables: SPACE_DEFAULT_ENVIRONMENT (the router of the space, shared with TEST) and, optionally,
-# SPACE_PHP_HANDLER (its PHP handler, by default `av-php<major><minor>` from the `.php-version` file of the PR).
+# SPACE_PHP_HANDLER (its PHP handler, see `env` below).
 #
 # Which PRs get a preview: the `PREVIEW_MODE` repository variable sets the default, the labels of each PR override it.
 #   - `opt-out` (default): every PR, unless it has the opt-out label;
@@ -60,6 +61,17 @@ permissions:
 # share on the space (the deployer and the router) are installed atomically by the `ftp-archive-deploy` action.
 
 env:
+  # Settings of the hosting of the space, ours being on Altervista:
+  #   - the PHP handler written in the router of the space (`AddHandler <handler> .php`), from which Altervista picks
+  #     the PHP version: the SPACE_PHP_HANDLER repository variable, or the handler of the PHP version of `.php-version`
+  #     (update it with that file, as in `deploy-nightly.yml`). Empty for no `AddHandler` line;
+  #   - the database of the previews without the DB_DATABASE and DB_USERNAME secrets: the one of the Altervista
+  #     account, `my_<FTP username>`, user `<FTP username>`, no password (only reachable from the server itself).
+  php_handler: ${{ vars.SPACE_PHP_HANDLER || 'av-php82' }}
+  default_db_database_prefix: "my_"
+  # Last resort: Altervista does not publish the addresses of its proxies, which terminate HTTPS. Any client can then
+  # choose the IP address and the scheme the previews see: accepted for previews with dummy data
+  trusted_proxies: "*"
   # Tables of the previews are prefixed with `p<N>_`, which must stay within 6 characters (see `SpaceDeployer`)
   max_pr_number: 9999
   # Folder of the cron jobs of each preview on cron-job.org (followed by the number of the PR), and their schedule: every
@@ -354,23 +366,12 @@ jobs:
         env:
           SITE: ${{ steps.resolve.outputs.site }}
           SPACE_DEFAULT_ENVIRONMENT: ${{ vars.SPACE_DEFAULT_ENVIRONMENT }}
-          SPACE_PHP_HANDLER: ${{ vars.SPACE_PHP_HANDLER }}
+          PHP_HANDLER: ${{ env.php_handler }}
         run: |
           # Shared with the other workflows deploying to the space: the same settings for all of them
           if [[ -z "$SPACE_DEFAULT_ENVIRONMENT" ]]; then
             echo "::error::Set the SPACE_DEFAULT_ENVIRONMENT (e.g. test) repository variable: see the README."
             exit 1
-          fi
-
-          # Altervista picks the PHP version from the `AddHandler` line of the router, by default the one of the PR
-          php_handler="$SPACE_PHP_HANDLER"
-          if [[ -z "$php_handler" ]]; then
-            version="$(tr -d '[:space:]' < .php-version 2>/dev/null || true)"
-            if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
-              echo "::error::Invalid or missing PHP version in .php-version: '${version}' (or set SPACE_PHP_HANDLER)."
-              exit 1
-            fi
-            php_handler="av-php${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
           fi
 
           action_dir=.ftp-archive-deploy-source/.github/actions/ftp-archive-deploy
@@ -382,7 +383,7 @@ jobs:
 
           "${action_dir}/deploy.sh" --base-url "https://${SITE}" \
             --ftp-hostname "$FTP_SERVER" --ftp-username "$FTP_USERNAME" --ftp-password "$FTP_PASSWORD" \
-            --default-environment "$SPACE_DEFAULT_ENVIRONMENT" --php-handler "$php_handler" --previews \
+            --default-environment "$SPACE_DEFAULT_ENVIRONMENT" --php-handler "$PHP_HANDLER" --previews \
             install-router
 
       - name: Check the server and the number of previews
@@ -429,10 +430,11 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           ROOT_EMAIL: ${{ vars.ROOT_EMAIL || 'root@example.com' }}
           ROOT_PASSWORD: ${{ secrets.ROOT_PASSWORD }}
+          DEFAULT_DB_DATABASE_PREFIX: ${{ env.default_db_database_prefix }}
+          TRUSTED_PROXIES: ${{ env.trusted_proxies }}
         run: |
-          # By default, the database of the Altervista account: `my_<username>`, user `<username>`, no password (it is
-          # only reachable from the server itself)
-          DB_DATABASE="${DB_DATABASE:-my_${FTP_USERNAME}}"
+          # By default, the database of the space (see `env` at the top)
+          DB_DATABASE="${DB_DATABASE:-${DEFAULT_DB_DATABASE_PREFIX}${FTP_USERNAME}}"
           DB_USERNAME="${DB_USERNAME:-${FTP_USERNAME}}"
 
           # Values are single-quoted, so that they are read literally (no `${...}` interpolation)
@@ -484,6 +486,7 @@ jobs:
           INITIAL_ROOT_USERMAIL='${ROOT_EMAIL}'
           INITIAL_ROOT_PASSWORD='${ROOT_PASSWORD}'
           DEMO_PREFILL_LOGIN_CREDENTIALS=true
+          TRUSTED_PROXIES='${TRUSTED_PROXIES}'
           EOF
 
           echo "${SHA}" > .git-commit-hash
@@ -514,7 +517,7 @@ jobs:
 
       - name: Migrate and seed the database
         id: migrate
-        uses: ./.github/actions/altervista-artisan-action
+        uses: ./.github/actions/remote-artisan
         with:
           url: ${{ steps.resolve.outputs.url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
