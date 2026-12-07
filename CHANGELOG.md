@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   *Zone*, *Publisher Receiving Publications*), and its Italian version no longer mixes in English names.
 - **User guide**: the Logging in, Your profile and Zones pages now explain the wait after 10 failed logins, the
   confirmation of a changed email address, why the only super administrator who can log in cannot delete the account,
-  and where **Delete** is for a zone.
+  and where **Delete** is for a zone ([#137](https://github.com/OpenCHelper/OpenCongregationHelper/pull/137)).
 
 ## [1.0.0-rc1] - 2026-11-27
 
