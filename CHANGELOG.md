@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   editing its end date. On the rows, **Edit**, **Delete**, **Force delete** and **Restore** move to the **⋮** menu.
   Deleting an assignment now explains that it leaves the history and the statistics of the territory, and that
   permanently deleting it cannot be undone ([#110](https://github.com/OpenCHelper/OpenCongregationHelper/pull/110)).
+- **Assignments**: once the **End Date** of a new assignment is filled in, its **Territory** list offers every
+  territory, also those currently out, so that the paper register can be copied in any order; without an end date it
+  still offers only the territories that are not assigned.
 
 ### Removed
 
