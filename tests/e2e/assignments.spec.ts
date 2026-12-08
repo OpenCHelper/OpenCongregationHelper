@@ -1,7 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 import { appURL } from '../../playwright.config';
 import { php } from './support/artisan';
-import { applyTableFilters, bulkMenuAction, chooseOption, confirmModal, expectNotification, field, headerAction, modal, row, rowMenuAction, searchTableUntilApplied, settle, visit } from './support/filament';
+import { bulkMenuAction, chooseOption, confirmModal, expectNotification, field, headerAction, modal, row, rowMenuAction, searchTableUntilApplied, settle, visit } from './support/filament';
 import { expect, logIn, test, uniqueName, users } from './support/fixtures';
 
 /**
@@ -326,8 +326,9 @@ test.describe('Assignments of a user', () => {
         const { ids, assignments } = arrange(zone, [{ name, assignee: publisher.email }, { name: other, assignee: users.servant.email }]);
         php(`
             $servant = \\App\\Models\\User::where('email', ${JSON.stringify(users.servant.email)})->sole();
-            \\App\\Models\\Territory::find(${ids[name]})->assignments()
-                ->create(['assignee_id' => $servant->id, 'started_at' => now()->subDays(40), 'ended_at' => now()->subDays(20)]);
+            $territory = \\App\\Models\\Territory::find(${ids[name]});
+            $territory->assignments()->create(['assignee_id' => $servant->id, 'started_at' => now()->subDays(40), 'ended_at' => now()->subDays(20)]);
+            $territory->assignments()->create(['assignee_id' => ${publisher.id}, 'started_at' => now()->subDays(80), 'ended_at' => now()->subDays(60)]);
 
             return true;
         `);
@@ -341,18 +342,15 @@ test.describe('Assignments of a user', () => {
         await expect(tabs.getByRole('link', { name: /Assignment History/ })).toHaveCount(0);
 
         await visit(page, `/app/territories/${ids[name]}`);
-        await expect(tabs.getByRole('link', { name: /Assignment History/ })).toContainText('1');
+        await expect(tabs.getByRole('link', { name: /Assignment History/ })).toContainText('2');
         await tabs.getByRole('link', { name: /Assignment History/ }).click();
         await expect(page).toHaveURL(new RegExp(`/app/territories/${ids[name]}/assignments$`));
 
-        // Also with the returned assignments, only their own is listed
-        await applyTableFilters(page, async (panel) => {
-            await panel.getByLabel('Assignment Status').selectOption({ label: 'All statuses' });
-        });
-        await expect(page.locator('.fi-ta-row').filter({ hasText: name })).toHaveCount(1);
+        // Their returned assignment is listed right away, with the one in progress, and not the one of the servant
+        await expect(page.locator('.fi-ta-row').filter({ hasText: name })).toHaveCount(2);
         await expect(row(page, name)).toContainText('(in progress)');
 
-        await row(page, name).getByRole('link').first().click();
+        await page.locator('.fi-ta-row').filter({ hasText: name }).filter({ hasText: '(in progress)' }).getByRole('link').first().click();
         await expect(page).toHaveURL(new RegExp(`/app/territory-assignments/${assignments[name]}$`));
         await expect(page.locator('.fi-header').getByRole('button', { name: 'Ask to return' })).toBeVisible();
 

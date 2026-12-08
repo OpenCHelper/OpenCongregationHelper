@@ -105,7 +105,7 @@ delle sue assegnazioni terminate; le assegnazioni ancora in corso non vengono co
 La scheda **Storico uscite** elenca tutte le assegnazioni del territorio, dalla più recente. Di default mostra solo
 l'assegnazione in corso: rimuovi il filtro *Stato assegnazione* per vederle tutte. Gli utenti che non possono vedere
 tutte le assegnazioni (es. i proclamatori) hanno la scheda solo nei territori assegnati a loro, ora o in passato, con le
-proprie assegnazioni.
+proprie assegnazioni, comprese quelle riconsegnate, senza rimuovere il filtro.
 
 ![Storico delle assegnazioni di un territorio](/docs/user-documentation/it/territories/assets/territory-assignment-history.webp)
 

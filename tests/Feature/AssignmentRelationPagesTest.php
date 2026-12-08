@@ -98,7 +98,7 @@ test('the assignees open the assignments page of their territories, with their o
 
     Livewire::test(ManageTerritoryAssignments::class, ['record' => $this->territory->id])
         ->assertOk()
-        ->filterTable('ended_at', null)
+        // Without touching the filter of the status: their returned assignments are listed right away
         ->assertCanSeeTableRecords([$ownAssignment])
         ->assertCanNotSeeTableRecords([$otherAssignment])
         ->assertActionHidden(TestAction::make('edit')->table($ownAssignment))
