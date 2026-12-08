@@ -73,7 +73,38 @@ To develop the application, run its tests and follow its conventions, read [CONT
 
 ## Deploying
 
-### Altervista
+### Shared hosting over FTP
+
+The application runs on hostings reachable only through FTP, without shell access: the reusable
+[`deploy-ftp-reusable.yml`](.github/workflows/deploy-ftp-reusable.yml) workflow builds it, uploads it and runs its
+Artisan commands through the `/api/artisan/execute` endpoint. Nothing in it is specific to one provider: the settings of
+the hosting come from its inputs (see their descriptions), e.g.
+
+- `site-url`: the URL of the site, by default `https://` and the FTP server without its `ftp.` prefix;
+- `php-handler`: the `AddHandler <handler> .php` line written in the root `.htaccess`, for the hostings that choose the
+  PHP version this way (none by default);
+- `cron-folder`: a cron job on cron-job.org calling the scheduler, for the hostings without cron;
+- `dotenv`: the `.env` file of the deployment, e.g. with the `TRUSTED_PROXIES` of the hosting (see
+  [Behind a reverse proxy](docs/user-documentation/en/setup.md#behind-a-reverse-proxy) in the setup guide).
+
+Other installations call it from their own repository, granting it the `id-token: write` permission: whatever ref it
+deploys (e.g. an older release), it runs the deployment actions of its own commit, which it finds from an OIDC token.
+
+```yaml
+jobs:
+  deploy:
+    uses: OpenCHelper/OpenCongregationHelper/.github/workflows/deploy-ftp-reusable.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      repository: OpenCHelper/OpenCongregationHelper
+      ref: v1.0.0
+      environment: PRODUCTION
+    secrets: inherit
+```
+
+### Example: Altervista
 
 | Feature | Details |
 | --- | --- |
@@ -84,10 +115,10 @@ To develop the application, run its tests and follow its conventions, read [CONT
 | PHP versions | 8.2<br/>8.0<br/>~~7.3~~ (_deprecated_)<br/>~~5.6~~ (_deprecated_) |
 | Shell access | No |
 
-#### Examples
-
-This site itself, along with all the PR previews, is hosted on Altervista.
-
+This site itself, along with all the PR previews, is hosted on Altervista. Its deployments pass the settings of the
+space: the `av-php82` PHP handler (`av-php83` for PHP 8.3, and so on: update it with `.php-version`, or set the
+`SPACE_PHP_HANDLER` repository variable) and the `my_<username>` database. `TRUSTED_PROXIES` stays empty: Altervista
+already gives the application the address of each visitor.
 
 | Workflow | Deploys to |
 | --- | --- |
@@ -108,10 +139,5 @@ the preview right away; the opt-out label wins over the opt-in one. The workflow
 missing. While the last commit of a PR has `[skip ci]` in its message, GitHub ignores its label changes: run the
 workflow manually instead (`deploy` or `destroy` action, with the number of the PR).
 
-Other installations call the reusable
-[`upload-altervista-reusable.yml`](.github/workflows/upload-altervista-reusable.yml) workflow from their own repository
-(see its inputs). It writes the `AddHandler` line that selects the PHP version on Altervista for the version of the
-`.php-version` file of the code deployed (`php-version` input to set another one). It no longer reads the
-`SPACE_PHP_HANDLER` variable of the caller: to keep a handler of your own, pass it as the `php-handler` input (e.g.
-`php-handler: ${{ vars.SPACE_PHP_HANDLER }}`).
+An installation on Altervista calls the reusable workflow with `php-handler: av-php82`.
 

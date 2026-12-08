@@ -1,4 +1,8 @@
-name: Upload to Altervista (Reusable)
+name: Deploy over FTP (Reusable)
+
+# Deploys the application to a hosting reachable only through FTP (e.g. a shared hosting without shell access), running
+# its Artisan commands through the `/api/artisan/execute` endpoint. Nothing in here is specific to one provider: the
+# settings of the hosting (its PHP handler, the URL of the site) come from the inputs.
 
 # The FTP credentials come from the GitHub environment given as input (e.g. NIGHTLY, UAT): the `FTP_SERVER` and
 # `FTP_USERNAME` variables (or secrets, but GitHub then hides the URL of the site, which contains them) and the
@@ -56,19 +60,18 @@ on:
         required: false
         default: false
         type: boolean
-      php-version:
+      php-handler:
         description: >-
-          PHP version (`<major>.<minor>`) Altervista runs the application with, through the `AddHandler av-php<major><minor>
-          .php` line written in the root `.htaccess` (of the application installed in the root of its space, or of the
-          router of the space, see `environment-folder`). Empty for the one of the `.php-version` file of the code
-          deployed, or 8.2 when it has none.
+          PHP handler of the hosting, written as `AddHandler <handler> .php` in the root `.htaccess` (of the application
+          installed in the root of its space, or of the router of the space, see `environment-folder`), for the hostings
+          that choose the PHP version this way (e.g. `av-php82` on Altervista). Empty for no `AddHandler` line.
         required: false
         default: ""
         type: string
-      php-handler:
+      site-url:
         description: >-
-          PHP handler written instead of the one of the PHP version (see `php-version`), e.g. `av-php83`. Empty for the
-          one of the PHP version.
+          URL of the site the application is served at (e.g. `https://example.org`), without the folder of the
+          environment. Empty for `https://` and the FTP server without its `ftp.` prefix.
         required: false
         default: ""
         type: string
@@ -96,7 +99,7 @@ on:
         type: string
       cron-folder:
         description: >-
-          Folder of cron-job.org whose job calls the scheduler of the deployment (Altervista has no cron), created or
+          Folder of cron-job.org whose job calls the scheduler of the deployment (for the hostings without cron), created or
           updated on every deployment with the `CRON_JOB_ORG_API_KEY` secret of the environment. Needs the `dotenv`
           input: a new `ARTISAN_CRON_TOKEN` is written in the `.env` file and given to the job on every deployment.
           Empty for no cron job.
@@ -123,13 +126,15 @@ on:
 
 permissions:
   contents: read
+  # The OIDC token telling the commit of this workflow (see "Find the commit of this workflow"): callers grant it too
+  id-token: write
 
 env:
   node_version: "20.x"
 
 jobs:
   upload:
-    name: Upload to Altervista (${{ inputs.label }})
+    name: Deploy over FTP (${{ inputs.label }})
     runs-on: ubuntu-latest
     environment:
       name: ${{ inputs.environment }}
@@ -146,6 +151,34 @@ jobs:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
 
+      # The actions and scripts of the deployment come from the commit of this workflow, not from the deployed ref
+      # (e.g. an older release, whose actions may have other names or inputs), so that any ref can be deployed with it.
+      # A called workflow cannot read its own commit from its contexts (`github` is the caller's): it is taken from the
+      # `job_workflow_ref` and `job_workflow_sha` claims of an OIDC token, hence the `id-token: write` permission.
+      - name: Find the commit of this workflow
+        id: deploy-workflow
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const token = await core.getIDToken();
+            const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+            const repository = claims.job_workflow_ref.split('/').slice(0, 2).join('/');
+            core.info(`Deployment actions of ${repository} at ${claims.job_workflow_sha}`);
+            core.setOutput('repository', repository);
+            core.setOutput('sha', claims.job_workflow_sha);
+
+      # Left out of the uploaded files
+      - name: Checkout the deployment actions
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ steps.deploy-workflow.outputs.repository }}
+          ref: ${{ steps.deploy-workflow.outputs.sha }}
+          path: .deploy-workflow
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            scripts
+
       - name: Get Artisan required data
         id: artisan-required-data
         env:
@@ -153,6 +186,7 @@ jobs:
           FTP_USERNAME: ${{ vars.FTP_USERNAME || secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           ENVIRONMENT: ${{ inputs.environment }}
+          SITE_URL: ${{ inputs.site-url }}
         run: |
           # Secrets missing from the environment (or not inherited by the caller) are empty strings, not errors
           if [[ -z "$FTP_SERVER_URL" ]] || [[ -z "$FTP_USERNAME" ]] || [[ -z "$FTP_PASSWORD" ]]; then
@@ -160,46 +194,37 @@ jobs:
             exit 1
           fi
 
-          echo "artisan-base-url=https://${FTP_SERVER_URL##ftp.}" >> "$GITHUB_OUTPUT"
-          echo "artisan-log-file=/tmp/artisan-commands-output.txt" >> "$GITHUB_OUTPUT"
-
-      # Altervista picks the PHP version from an `AddHandler` line in `.htaccess`, which works only there: the
-      # repository ships none, it is written by the deployments
-      - name: Resolve the PHP handler
-        id: php-handler
-        env:
-          PHP_VERSION_INPUT: ${{ inputs.php-version }}
-          PHP_HANDLER_INPUT: ${{ inputs.php-handler }}
-        run: |
-          if [[ -n "$PHP_HANDLER_INPUT" ]]; then
-            if [[ ! "$PHP_HANDLER_INPUT" =~ ^[A-Za-z0-9_-]+$ ]]; then
-              echo "::error::Invalid PHP handler: '${PHP_HANDLER_INPUT}'."
-              exit 1
-            fi
-            echo "PHP handler ${PHP_HANDLER_INPUT} (php-handler input)"
-            echo "handler=${PHP_HANDLER_INPUT}" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          version="$PHP_VERSION_INPUT"
-          if [[ -z "$version" ]] && [[ -f .php-version ]]; then
-            version="$(tr -d '[:space:]' < .php-version)"
-          fi
-          # The oldest releases have no `.php-version`: they all run on PHP 8.2
-          if [[ -z "$version" ]]; then
-            echo "::warning::No PHP version given and no .php-version file: using PHP 8.2 (av-php82)."
-            version="8.2"
-          fi
-          if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
-            echo "::error::Invalid PHP version: '${version}' (set the php-version input or the .php-version file)."
+          if [[ -z "$SITE_URL" ]]; then
+            SITE_URL="https://${FTP_SERVER_URL##ftp.}"
+            echo "::notice::No site-url input: using ${SITE_URL}, from the FTP server."
+          elif [[ ! "$SITE_URL" =~ ^https?://[^/[:space:]]+/?$ ]]; then
+            echo "::error::Invalid site URL: '${SITE_URL}' (expected e.g. https://example.org)."
             exit 1
           fi
-          handler="av-php${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
-          echo "PHP ${version}: handler ${handler}"
-          echo "handler=${handler}" >> "$GITHUB_OUTPUT"
+
+          echo "artisan-base-url=${SITE_URL%/}" >> "$GITHUB_OUTPUT"
+          echo "artisan-log-file=/tmp/artisan-commands-output.txt" >> "$GITHUB_OUTPUT"
+
+      # Some hostings pick the PHP version from an `AddHandler` line in `.htaccess`, which breaks the others: the
+      # repository ships none, it is written by the deployments given the `php-handler` input
+      - name: Check the PHP handler
+        id: php-handler
+        env:
+          PHP_HANDLER_INPUT: ${{ inputs.php-handler }}
+        run: |
+          if [[ -z "$PHP_HANDLER_INPUT" ]]; then
+            echo "No PHP handler: no AddHandler line is written"
+            exit 0
+          fi
+          if [[ ! "$PHP_HANDLER_INPUT" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::Invalid PHP handler: '${PHP_HANDLER_INPUT}'."
+            exit 1
+          fi
+          echo "PHP handler ${PHP_HANDLER_INPUT}"
+          echo "handler=${PHP_HANDLER_INPUT}" >> "$GITHUB_OUTPUT"
 
       - name: Build application
-        uses: ./.github/actions/build-application
+        uses: ./.deploy-workflow/.github/actions/build-application
         with:
           install-dev-dependencies: ${{ inputs.install-dev-dependencies }}
           node-version: ${{ env.node_version }}
@@ -298,22 +323,24 @@ jobs:
         run: |
           {
             echo "app<<EOF_NEVER_DEPLOYED"
-            scripts/git_ftp_ignore_globs.sh .git-ftp-ignore app
+            .deploy-workflow/scripts/git_ftp_ignore_globs.sh .git-ftp-ignore app
             echo "EOF_NEVER_DEPLOYED"
             echo "vendor<<EOF_NEVER_DEPLOYED"
-            scripts/git_ftp_ignore_globs.sh .git-ftp-ignore vendor
+            .deploy-workflow/scripts/git_ftp_ignore_globs.sh .git-ftp-ignore vendor
             echo "EOF_NEVER_DEPLOYED"
           } >> "$GITHUB_OUTPUT"
 
-      # The application is served from the root of its space, through its root `.htaccess` (replacing the handler of
-      # the older releases, which shipped one)
+      # The application is served from the root of its space, through its root `.htaccess`: the handler of the older
+      # releases, which shipped one, is always removed, and the one of the `php-handler` input written, if any
       - name: Set the PHP handler
         if: inputs.environment-folder == ''
         env:
           PHP_HANDLER: ${{ steps.php-handler.outputs.handler }}
         run: |
           sed -i -E '/^#?[[:space:]]*AddHandler[[:space:]].*\.php$/d' .htaccess
-          sed -i "1i # PHP version on Altervista (written by the deployment)\nAddHandler ${PHP_HANDLER} .php\n" .htaccess
+          if [[ -n "$PHP_HANDLER" ]]; then
+            sed -i "1i # PHP handler of the hosting (written by the deployment)\nAddHandler ${PHP_HANDLER} .php\n" .htaccess
+          fi
 
       - name: FTP Deploy (application)
         if: inputs.environment-folder == ''
@@ -347,6 +374,7 @@ jobs:
             vendor
             vendor/**
             **/node_modules/**
+            .deploy-workflow/**
             ${{ steps.never-deployed.outputs.app }}
 
       # Separate FTP deploy so that if it fails, the application is still deployed
@@ -374,8 +402,7 @@ jobs:
             ${{ steps.never-deployed.outputs.vendor }}
 
       # The router of the space is shared by every workflow deploying to it (e.g. the PR previews): its settings come
-      # from repository variables (the PHP handler from the `php-handler` input or `.php-version`), so that they all
-      # write the same one
+      # from repository variables and inputs, so that they all write the same one
       - name: Check the settings of the space
         if: inputs.environment-folder != ''
         env:
@@ -391,7 +418,7 @@ jobs:
       - name: Deploy as a single archive
         if: inputs.environment-folder != ''
         timeout-minutes: 60
-        uses: ./.github/actions/ftp-archive-deploy
+        uses: ./.deploy-workflow/.github/actions/ftp-archive-deploy
         with:
           ftp-server: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
           ftp-username: ${{ vars.FTP_USERNAME || secrets.FTP_USERNAME }}
@@ -403,6 +430,7 @@ jobs:
           default-environment: ${{ vars.SPACE_DEFAULT_ENVIRONMENT }}
           php-handler: ${{ steps.php-handler.outputs.handler }}
           router-previews: ${{ inputs.router-previews }}
+          exclude: .deploy-workflow/*
           # `.env` is managed on the server (unless written by the build, see the `dotenv` input), and the files of the
           # environment survive its releases, as do the keys of the AI assistants unless the database is reset (new keys
           # would disconnect every assistant; missing ones are created by `och:post-deploy`)
@@ -417,7 +445,7 @@ jobs:
 
       - name: Clear cache
         if: inputs.environment-folder == ''
-        uses: ./.github/actions/altervista-clear-cache-action
+        uses: ./.deploy-workflow/.github/actions/ftp-clear-cache
         with:
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
           ftp-username: ${{ vars.FTP_USERNAME || secrets.FTP_USERNAME }}
@@ -425,7 +453,7 @@ jobs:
 
       - name: Find remote environment
         id: remote-env-raw
-        uses: ./.github/actions/altervista-artisan-action
+        uses: ./.deploy-workflow/.github/actions/remote-artisan
         with:
           url: ${{ steps.artisan-required-data.outputs.artisan-base-url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
@@ -452,7 +480,7 @@ jobs:
           echo "app_environment=$parsed_environment" >> "$GITHUB_OUTPUT"
 
       - name: Run Artisan commands
-        uses: ./.github/actions/altervista-artisan-action
+        uses: ./.deploy-workflow/.github/actions/remote-artisan
         with:
           url: ${{ steps.artisan-required-data.outputs.artisan-base-url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}
@@ -520,7 +548,7 @@ jobs:
 
       - name: Run Artisan commands
         id: run-artisan
-        uses: ./.github/actions/altervista-artisan-action
+        uses: ./.deploy-workflow/.github/actions/remote-artisan
         with:
           url: ${{ steps.artisan-required-data.outputs.artisan-base-url }}
           ftp-hostname: ${{ vars.FTP_SERVER || secrets.FTP_SERVER }}

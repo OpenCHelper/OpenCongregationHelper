@@ -1,11 +1,11 @@
 ---
 name: remote-artisan
-description: Runs an Artisan command on a hosted installation without shell access (Altervista, PR previews, the nightly demo) through scripts/remote_artisan.sh and the /api/artisan/execute endpoint. Use when asked to run a command, check, migrate or fix a deployed instance, or when debugging the Artisan step of a deploy workflow.
+description: Runs an Artisan command on a hosted installation without shell access (shared hosting, PR previews, the nightly demo) through scripts/remote_artisan.sh and the /api/artisan/execute endpoint. Use when asked to run a command, check, migrate or fix a deployed instance, or when debugging the Artisan step of a deploy workflow.
 ---
 
 # Remote Artisan
 
-Shared hosting such as Altervista has no shell. The app exposes `POST /api/artisan/execute` (`routes/api/artisan.php`,
+Shared hosting often has no shell. The app exposes `POST /api/artisan/execute` (`routes/api/artisan.php`,
 `ArtisanCommandController`), authorized by the `X-Artisan-Token` header against the token in
 `storage/framework/.artisan-token` (`EnsureArtisanToken`). `scripts/remote_artisan.sh` does the whole round trip:
 
@@ -15,7 +15,7 @@ Shared hosting such as Altervista has no shell. The app exposes `POST /api/artis
 3. **always** removes the token file again, even when the command failed;
 4. prints the output, and exits with an error when the HTTP request or the command failed.
 
-The deploy workflows use it through `.github/actions/altervista-artisan-action`.
+The deploy workflows use it through `.github/actions/remote-artisan`.
 
 ## Before running anything
 
@@ -36,8 +36,8 @@ The deploy workflows use it through `.github/actions/altervista-artisan-action`.
 
 ```shell
 scripts/remote_artisan.sh \
-    --base-url "https://example.altervista.org" \
-    --ftp-hostname "ftp.example.altervista.org" \
+    --base-url "https://example.org" \
+    --ftp-hostname "ftp.example.org" \
     --ftp-username "$FTP_USERNAME" \
     --ftp-password "$FTP_PASSWORD" \
     -- och:doctor

@@ -23,7 +23,11 @@ jobs:
 
   deploy:
     needs: linter
-    uses: ./.github/workflows/upload-altervista-reusable.yml
+    uses: ./.github/workflows/deploy-ftp-reusable.yml
+    permissions:
+      contents: read
+      # The reusable workflow finds its own commit from an OIDC token
+      id-token: write
     with:
       environment: Nightly
       label: Nightly
@@ -33,9 +37,11 @@ jobs:
       # The space may also host the PR previews: each environment has its own folder (see the README), and Nightly is
       # deployed as a single archive unpacked on the server
       environment-folder: nightly
-      # The PHP handler of the router of the space, shared with the PR previews: the SPACE_PHP_HANDLER repository
-      # variable when set, otherwise the one of the PHP version of `.php-version`
-      php-handler: ${{ vars.SPACE_PHP_HANDLER }}
+      # The space is on Altervista, which picks the PHP version from the `AddHandler` line of the router of the space,
+      # shared with the PR previews: the SPACE_PHP_HANDLER repository variable when set, otherwise the handler of PHP 8.2
+      # (not derived from `.php-version`: update it by hand with that file, as in `deploy-preview.yml`)
+      php-handler: ${{ vars.SPACE_PHP_HANDLER || 'av-php82' }}
+      site-url: https://ochtest.altervista.org
       # Scheduler cron job on cron-job.org, with the CRON_JOB_ORG_API_KEY secret of the Nightly environment: every 5
       # minutes from 8:00 to 22:55 (Rome time) on weekdays. Not worth failing the deployment for (e.g. API rate limit)
       cron-folder: (Nightly)

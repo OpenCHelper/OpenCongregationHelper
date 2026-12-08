@@ -1,6 +1,6 @@
 name: "FTP archive deploy"
 description: >-
-  Deploy a release to a space reachable only through FTP (e.g. Altervista) in minutes instead of hours: upload it as a
+  Deploy a release to a space reachable only through FTP (e.g. a shared hosting) in minutes instead of hours: upload it as a
   single archive, unpack it on the server with a bundled PHP deployer, then swap it with the live release at once.
 
   The deployer (`server/`) installs itself in `_deployer/<version>/` of the space. Every request stays within the PHP
@@ -27,7 +27,7 @@ inputs:
     description: "FTP password"
     required: true
   url:
-    description: "URL of the root of the space (e.g. `https://example.altervista.org`), where the deployer is reachable"
+    description: "URL of the root of the space (e.g. `https://example.org`), where the deployer is reachable"
     required: true
   target:
     description: "Where to deploy: `pr-<N>` (a PR preview) or the folder of an environment (e.g. `test`)"
@@ -78,7 +78,7 @@ inputs:
     required: false
     default: ""
   php-handler:
-    description: "Router: PHP handler of the space (`AddHandler <handler> .php`), e.g. `av-php82` on Altervista"
+    description: "Router: PHP handler of the space (`AddHandler <handler> .php`), for the hostings choosing the PHP version this way. Empty for none"
     required: false
     default: ""
   document-root:

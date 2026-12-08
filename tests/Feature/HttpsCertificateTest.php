@@ -10,7 +10,7 @@ use App\Support\HttpsCertificate;
 function certificateDetails(string $alternativeNames, string $expiresIn = '+1 year', string $validFrom = '-1 day'): array
 {
     return [
-        'subject' => ['CN' => 'altervista.org'],
+        'subject' => ['CN' => 'hosting.example'],
         'validFrom_time_t' => strtotime($validFrom),
         'validTo_time_t' => strtotime($expiresIn),
         'extensions' => ['subjectAltName' => $alternativeNames],
@@ -23,21 +23,21 @@ test('a wildcard name covers a single level only', function (string $name, strin
     'exact' => ['example.com', 'example.com', true],
     'case' => ['Example.COM', 'example.com', true],
     'wildcard' => ['*.example.com', 'a.example.com', true],
-    'wildcard, two levels' => ['*.altervista.org', 'pr-107.ochtest.altervista.org', false],
+    'wildcard, two levels' => ['*.hosting.example', 'pr-107.site.hosting.example', false],
     'wildcard, bare domain' => ['*.example.com', 'example.com', false],
     'other host' => ['example.com', 'example.org', false],
 ]);
 
 test('a certificate for another name is not valid', function () {
-    $result = HttpsCertificate::assess(certificateDetails('DNS:*.altervista.org, DNS:altervista.org'), 'pr-107.ochtest.altervista.org');
+    $result = HttpsCertificate::assess(certificateDetails('DNS:*.hosting.example, DNS:hosting.example'), 'pr-107.site.hosting.example');
 
     expect($result['valid'])->toBeFalse()
-        ->and($result['error'])->toContain('*.altervista.org')
-        ->and($result['error'])->toContain('pr-107.ochtest.altervista.org');
+        ->and($result['error'])->toContain('*.hosting.example')
+        ->and($result['error'])->toContain('pr-107.site.hosting.example');
 });
 
 test('a certificate covering the host is valid until it expires', function () {
-    expect(HttpsCertificate::assess(certificateDetails('DNS:*.ochtest.altervista.org'), 'pr-107.ochtest.altervista.org'))
+    expect(HttpsCertificate::assess(certificateDetails('DNS:*.site.hosting.example'), 'pr-107.site.hosting.example'))
         ->toMatchArray(['valid' => true, 'error' => null])
         ->and(HttpsCertificate::assess(certificateDetails('DNS:example.com', expiresIn: '-1 day'), 'example.com')['valid'])->toBeFalse()
         ->and(HttpsCertificate::assess(certificateDetails('DNS:example.com', validFrom: '+1 day'), 'example.com')['valid'])->toBeFalse();

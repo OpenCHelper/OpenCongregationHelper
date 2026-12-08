@@ -638,20 +638,20 @@ function requestMissingPreviewPage(string $page, string $host): array
 
 test('the router serves the document root of every environment of the space on its own subdomain', function () {
     $exitCode = renderRouter($this->root.'/router', [
-        '--base-url', 'https://Example.altervista.org/',
+        '--base-url', 'https://Example.hosting.example/',
         '--previews',
         '--default-environment', 'test',
-        '--php-handler', 'av-php82',
+        '--php-handler', 'x-httpd-php82',
     ]);
 
     $router = file_get_contents($this->root.'/router/.htaccess');
 
     expect($exitCode)->toBe(0)
-        ->and($router)->toContain('AddHandler av-php82 .php')
+        ->and($router)->toContain('AddHandler x-httpd-php82 .php')
         // The deployer, in the folder of its version only
         ->toContain('RewriteRule ^_deployer/[0-9a-f]{12}/(index\\.php)?$ - [L]')
-        ->toContain('RewriteCond %{HTTP_HOST} ^pr-[0-9]+\\.example\\.altervista\\.org(:[0-9]+)?$ [NC]')
-        ->toContain('RewriteCond %{HTTP_HOST} ^([a-z0-9-]+)\\.example\\.altervista\\.org(:[0-9]+)?$ [NC]')
+        ->toContain('RewriteCond %{HTTP_HOST} ^pr-[0-9]+\\.example\\.hosting\\.example(:[0-9]+)?$ [NC]')
+        ->toContain('RewriteCond %{HTTP_HOST} ^([a-z0-9-]+)\\.example\\.hosting\\.example(:[0-9]+)?$ [NC]')
         // Straight to the document root (`public/` by default): `/app` must not reach the `app/` folder of the source
         ->toContain('RewriteRule ^(.*)$ %1/public/$1 [L]')
         ->toContain('RewriteRule ^(.*)$ test/public/$1 [L]')
@@ -670,9 +670,9 @@ test('the router serves the document root of every environment of the space on i
 });
 
 test('the router keeps the previews out of the search engines with the directives allowed by shared hostings', function () {
-    expect(renderRouter($this->root.'/router', ['--base-url', 'https://example.altervista.org', '--previews']))->toBe(0);
+    expect(renderRouter($this->root.'/router', ['--base-url', 'https://example.hosting.example', '--previews']))->toBe(0);
 
-    // Altervista fails every request with an error 500 on a `Header` directive in a `.htaccess` file
+    // Some shared hostings fail every request with an error 500 on a `Header` directive in a `.htaccess` file
     expect(file_get_contents($this->root.'/router/previews/.htaccess'))
         ->not->toMatch('/^\s*Header\b/m')
         ->toContain('RewriteRule ^robots\\.txt$ - [L]')
@@ -684,7 +684,7 @@ test('the router keeps the previews out of the search engines with the directive
 
 test('the router has no previews unless the space hosts them', function () {
     expect(renderRouter($this->root.'/router', [
-        '--base-url', 'https://example.altervista.org',
+        '--base-url', 'https://example.hosting.example',
         '--default-environment', 'nightly',
     ]))->toBe(0);
 
@@ -692,7 +692,7 @@ test('the router has no previews unless the space hosts them', function () {
         ->not->toContain('pr-')
         ->not->toContain('previews')
         ->not->toContain('{{')
-        ->toContain('RewriteCond %{HTTP_HOST} ^([a-z0-9-]+)\\.example\\.altervista\\.org(:[0-9]+)?$ [NC]')
+        ->toContain('RewriteCond %{HTTP_HOST} ^([a-z0-9-]+)\\.example\\.hosting\\.example(:[0-9]+)?$ [NC]')
         ->toContain('RewriteRule ^(.*)$ nightly/public/$1 [L]')
         ->and(file_exists($this->root.'/router/previews'))->toBeFalse();
 });
@@ -715,12 +715,12 @@ test('the router can serve the folders of the environments themselves', function
 
 test('a missing preview gets a 404 page linking to its PR', function () {
     expect(renderRouter($this->root.'/router', [
-        '--base-url', 'https://example.altervista.org',
+        '--base-url', 'https://example.hosting.example',
         '--repository-url', 'https://github.com/acme/app',
         '--previews',
     ]))->toBe(0);
 
-    $response = requestMissingPreviewPage($this->root.'/router/previews/404.php', 'pr-7.example.altervista.org');
+    $response = requestMissingPreviewPage($this->root.'/router/previews/404.php', 'pr-7.example.hosting.example');
 
     expect($response['status'])->toBe(404)
         ->and($response['body'])
@@ -824,7 +824,7 @@ function installRouterOn(string $space, string $workDir): array
     exec(
         'PATH='.escapeshellarg($bin).':"$PATH" FAKE_FTP_ROOT='.escapeshellarg($space).' FAKE_FTP_LOG='.escapeshellarg($log)
             .' bash '.escapeshellarg(__DIR__.'/../../.github/actions/ftp-archive-deploy/deploy.sh')
-            .' --base-url https://example.altervista.org --default-environment test --php-handler av-php82 --previews'
+            .' --base-url https://example.hosting.example --default-environment test --php-handler x-httpd-php82 --previews'
             .' --ftp-hostname ftp.example.org --ftp-username example --ftp-password secret install-router 2>&1',
         $output,
         $exitCode,

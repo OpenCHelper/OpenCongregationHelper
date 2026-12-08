@@ -32,6 +32,10 @@ return [
             'valid' => 'certificato valido fino al :date',
             'unknown' => 'non è stato possibile controllare il certificato dal server (:error): verifica che i browser non mostrino avvisi',
         ],
+        'trusted_proxy' => [
+            'label' => 'Reverse proxy (TRUSTED_PROXIES)',
+            'failed' => 'la richiesta passa da un proxy di cui le intestazioni inoltrate vengono ignorate, quindi tutti i visitatori sembrano arrivare dal suo indirizzo e gli accessi sbagliati di uno possono bloccare gli altri: aggiungi il suo indirizzo (:address, o quello indicato dal tuo hosting) a TRUSTED_PROXIES nel file .env, vedi la Guida al setup',
+        ],
         'debug' => [
             'label' => 'Modalità debug (APP_DEBUG)',
             'failed' => 'disattivala in produzione: gli errori mostrerebbero dettagli interni',
