@@ -15,7 +15,7 @@ tuo server:
 
 | Cosa | Dove | Cosa contiene |
 |------|------|---------------|
-| **Il database** | MySQL/MariaDB (vedi `DB_DATABASE` e `DB_PREFIX` in `.env`) | Tutto ciò che è stato inserito nell'applicazione: territori, zone, assegnazioni, campagne, utenti, ruoli, pubblicazioni, poster, impostazioni. |
+| **Il database** | MySQL/MariaDB (vedi `DB_DATABASE` e `DB_PREFIX` in `.env`), oppure il file SQLite (vedi [sotto](#il-database)) | Tutto ciò che è stato inserito nell'applicazione: territori, zone, assegnazioni, campagne, utenti, ruoli, pubblicazioni, poster, impostazioni. |
 | **Il file `.env`** | Cartella principale dell'applicazione | La configurazione e i suoi segreti: la password del database, `APP_KEY` (che cifra, tra l'altro, l'autenticazione a due fattori degli utenti), le chiavi delle notifiche push (`VAPID_*`), `ARTISAN_CRON_TOKEN`. |
 | **I file caricati** | `storage/app/private/territories/` | Le immagini dei territori (caricate o scaricate da un'importazione), raggiungibili solo tramite link temporanei. |
 | | `storage/app/public/` | Le immagini dei poster (`posters/`), il logo (`branding/`) e le foto profilo (`profile-photos/`). |
@@ -54,6 +54,11 @@ database, comprese le tabelle delle altre applicazioni.
 **Senza accesso alla shell** (es. su Altervista), usa lo strumento per il database del pannello dell'hosting, di solito
 phpMyAdmin: apri il database, scegli **Esporta** e il formato **SQL**. Con un prefisso delle tabelle, scegli il metodo
 di esportazione **Personalizzato** e seleziona solo le tabelle che iniziano con esso.
+
+**Con SQLite** il database è un unico file, fuori da `storage/`: quello indicato da `DB_DATABASE` in `.env` (per
+impostazione predefinita `database/database.sqlite`). Gli strumenti qui sopra non servono: metti l'applicazione in
+[modalità manutenzione](#modalità-manutenzione), così che il file non venga scritto nel frattempo, poi copialo (con
+`cp`, o scaricandolo con un client FTP) insieme agli altri file.
 
 > 💡 **Suggerimento:** metti la data e la versione dell'applicazione nel nome del backup (es.
 > `och-backup-2026-11-26-v1.0.0.sql`): la versione è mostrata in **Informazioni**, nel menu utente. Un backup va
@@ -124,10 +129,15 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
       `mysql -u <utente> -p <database> < och-backup.sql` importa il dump;
     - **senza accesso alla shell**, in phpMyAdmin seleziona le tabelle dell'installazione (solo quelle che iniziano con
       il prefisso, se c'è) e scegli **Elimina**, togliendo nella conferma la spunta dal controllo delle chiavi esterne
-      (altrimenti alcune tabelle potrebbero non essere eliminate), poi importa il dump dalla scheda **Importa**.
+      (altrimenti alcune tabelle potrebbero non essere eliminate), poi importa il dump dalla scheda **Importa**;
+    - **con SQLite**, non c'è nulla da eliminare o importare: sostituisci il file del database (quello indicato da
+      `DB_DATABASE` in `.env`) con quello del backup, e con accesso alla shell esegui `php artisan config:clear` come
+      sopra.
 5. Svuota la coda (la tabella `jobs`): i job salvati nel backup sono stati quasi certamente già eseguiti dopo di esso, e
    invierebbero di nuovo le loro email e notifiche. Con accesso alla shell esegui `php artisan queue:clear --force`;
-   senza, in phpMyAdmin scegli **Svuota** sulla tabella `jobs` (con il suo prefisso, se c'è).
+   senza, in phpMyAdmin scegli **Svuota** sulla tabella `jobs` (con il suo prefisso, se c'è). Con SQLite e senza
+   accesso alla shell, esegui `queue:clear --force` con `scripts/remote_artisan.sh` come primo comando del passo
+   successivo.
 6. Ricrea il collegamento `public/storage` e le cache, che potrebbero riferirsi ai file precedenti, poi controlla
    l'installazione ed esci dalla modalità manutenzione:
     - **con accesso alla shell**:
@@ -138,8 +148,9 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
         php artisan up
         ```
 
-    - **senza accesso alla shell**, in modalità manutenzione l'endpoint Artisan non è disponibile: prima elimina il
-      file `storage/framework/down` via FTP, poi esegui subito `och:post-deploy` e `och:doctor` con
-      `scripts/remote_artisan.sh` (vedi [Aggiornamento](setup#aggiornamento)).
+    - **senza accesso alla shell**, in modalità manutenzione l'endpoint Artisan non è disponibile: prima elimina via
+      FTP il file `bootstrap/cache/config.php`, se esiste (le impostazioni in cache, che verrebbero usate al posto del
+      file `.env` appena rimesso), e poi il file `storage/framework/down`; quindi esegui subito `och:post-deploy` e
+      `och:doctor` con `scripts/remote_artisan.sh` (vedi [Aggiornamento](setup#aggiornamento)).
 
 Tutto ciò che è stato inserito nell'applicazione dopo il backup va perso.

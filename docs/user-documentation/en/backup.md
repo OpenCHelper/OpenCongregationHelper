@@ -15,7 +15,7 @@ server:
 
 | What | Where | What it holds |
 |------|-------|---------------|
-| **The database** | MySQL/MariaDB (see `DB_DATABASE` and `DB_PREFIX` in `.env`) | Everything entered in the application: territories, zones, assignments, campaigns, users, roles, publications, posters, settings. |
+| **The database** | MySQL/MariaDB (see `DB_DATABASE` and `DB_PREFIX` in `.env`), or the SQLite file (see [below](#the-database)) | Everything entered in the application: territories, zones, assignments, campaigns, users, roles, publications, posters, settings. |
 | **The `.env` file** | Root folder of the application | The configuration and its secrets: the database password, `APP_KEY` (which encrypts, among other things, the two-factor authentication of the users), the keys of the push notifications (`VAPID_*`), `ARTISAN_CRON_TOKEN`. |
 | **The uploaded files** | `storage/app/private/territories/` | The territory images (uploaded or downloaded by an import), only reachable through temporary links. |
 | | `storage/app/public/` | The pictures of the posters (`posters/`), the logo (`branding/`) and the profile photos (`profile-photos/`). |
@@ -54,6 +54,11 @@ other applications included.
 **Without shell access** (e.g. on Altervista), use the database tool of the hosting panel, usually phpMyAdmin: open the
 database, choose **Export** and the **SQL** format. With a table prefix, choose the **Custom** export method and select
 only the tables starting with it.
+
+**With SQLite** the database is a single file, outside of `storage/`: the one `DB_DATABASE` in `.env` points to (by
+default `database/database.sqlite`). The tools above do not apply: put the application in
+[maintenance mode](#maintenance-mode), so that the file is not written meanwhile, then copy it (with `cp`, or by
+downloading it with an FTP client) together with the other files.
 
 > 💡 **Tip:** put the date and the version of the application in the name of the backup (e.g.
 > `och-backup-2026-11-26-v1.0.0.sql`): the version is shown in **About**, in the user menu. A backup must be restored
@@ -122,10 +127,13 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
       `mysql -u <user> -p <database> < och-backup.sql` imports the dump;
     - **without shell access**, in phpMyAdmin select the tables of the installation (only those starting with the
       prefix, if any) and choose **Drop**, unticking **Enable foreign key checks** in the confirmation (otherwise some
-      tables may refuse to be dropped), then import the dump from the **Import** tab.
+      tables may refuse to be dropped), then import the dump from the **Import** tab;
+    - **with SQLite**, there is nothing to drop or import: replace the database file (the one `DB_DATABASE` in `.env`
+      points to) with the one of the backup, and with shell access run `php artisan config:clear` as above.
 5. Empty the queue (the `jobs` table): the jobs saved in the backup were most likely already processed after it, and
    would send their emails and notifications a second time. With shell access run `php artisan queue:clear --force`;
-   without, in phpMyAdmin choose **Empty** on the `jobs` table (with its prefix, if any).
+   without, in phpMyAdmin choose **Empty** on the `jobs` table (with its prefix, if any). With SQLite and without shell
+   access, run `queue:clear --force` with `scripts/remote_artisan.sh` as the first command of the next step.
 6. Rebuild the `public/storage` link and the caches, which may refer to the previous files, then check the
    installation and leave the maintenance mode:
     - **with shell access**:
@@ -136,8 +144,9 @@ scripts/remote_artisan.sh --base-url https://och-instance.example.com \
         php artisan up
         ```
 
-    - **without shell access**, the Artisan endpoint is unavailable in maintenance mode: first delete the
-      `storage/framework/down` file through FTP, then run `och:post-deploy` and `och:doctor` right away with
-      `scripts/remote_artisan.sh` (see [Updating](setup#updating)).
+    - **without shell access**, the Artisan endpoint is unavailable in maintenance mode: first delete through FTP the
+      `bootstrap/cache/config.php` file, if it exists (the cached settings, which would be used instead of the `.env`
+      file just put back), and then the `storage/framework/down` file; then run `och:post-deploy` and `och:doctor`
+      right away with `scripts/remote_artisan.sh` (see [Updating](setup#updating)).
 
 Everything that was entered in the application after the backup is lost.
