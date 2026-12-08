@@ -15,6 +15,8 @@ given by your congregation, some menu items may be missing.
 - The **Territories** list shows all the territories, with who is working them. Click one to see its map or image.
 - The **notifications** (bell icon) tell you when a territory is assigned to you, and remind you when you have had it
   for a long time. You also receive them by email.
+- In the page of a territory you have (or had), the **Assignment History** tab lists your own assignments of it: click
+  one to open its page.
 
 ## Using the map
 
@@ -23,9 +25,10 @@ the street names, and use the **full screen** button to see it better on a smart
 
 ## Returning a territory
 
-When you have finished, open the page of the assignment (e.g. from its notification), click **Ask to return** and
-confirm: the territory department is notified and closes the assignment. If your role allows it, you can instead click
-**End Assignment** on the same page (or in the territory page) to return it right away.
+When you have finished, open the page of the assignment (from its notification, or from the **Assignment History** tab
+of the territory), click **Ask to return** and confirm: the territory department is notified and closes the assignment.
+If your role allows it, you can instead click **End Assignment** on the same page (or in the territory page) to return
+it right away.
 
 If the territory was assigned to you for a campaign that has ended, or ends within 7 days, the page of the assignment
 shows a reminder to return it.

@@ -16,6 +16,8 @@ tua congregazione, alcune voci del menu potrebbero non esserci.
   l'immagine.
 - Le **notifiche** (icona a campanella) ti avvisano quando ti viene assegnato un territorio e ti ricordano quando lo hai
   da molto tempo. Le ricevi anche via email.
+- Nella pagina di un territorio che hai (o hai avuto), la scheda **Storico uscite** elenca le tue assegnazioni di quel
+  territorio: clicca un'assegnazione per aprirne la pagina.
 
 ## Usare la mappa
 
@@ -24,9 +26,10 @@ zoom per leggere i nomi delle vie e usa il pulsante **schermo intero** per veder
 
 ## Riconsegnare un territorio
 
-Quando hai finito, apri la pagina dell'assegnazione (es. dalla sua notifica), clicca **Chiedi di riconsegnare** e
-conferma: il reparto territori riceve una notifica e chiude l'assegnazione. Se il tuo ruolo lo permette, puoi invece
-cliccare **Termina assegnazione** nella stessa pagina (o nella pagina del territorio) per riconsegnarlo subito.
+Quando hai finito, apri la pagina dell'assegnazione (dalla sua notifica, o dalla scheda **Storico uscite** del
+territorio), clicca **Chiedi di riconsegnare** e conferma: il reparto territori riceve una notifica e chiude
+l'assegnazione. Se il tuo ruolo lo permette, puoi invece cliccare **Termina assegnazione** nella stessa pagina (o nella
+pagina del territorio) per riconsegnarlo subito.
 
 Se il territorio ti è stato assegnato per una campagna terminata, o che termina entro 7 giorni, la pagina
 dell'assegnazione mostra un promemoria per riconsegnarlo.

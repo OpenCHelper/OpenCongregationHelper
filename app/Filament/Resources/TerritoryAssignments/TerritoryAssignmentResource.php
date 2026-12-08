@@ -583,7 +583,8 @@ class TerritoryAssignmentResource extends Resource
                 TrashedFilter::make(),
                 TernaryFilter::make('ended_at')
                     ->label(__('filament-resources.territory_assignment.filter_assignment_status'))
-                    ->default(false)
+                    // Who only sees their own assignments has few of them: the returned ones are shown right away
+                    ->default(static::canViewAllAssignments() ? false : null)
                     ->nullable()
                     ->placeholder(__('filament-resources.territory_assignment.filter_assignment_status_all'))
                     ->trueLabel(__('filament-resources.territory_assignment.filter_assignment_status_returned'))

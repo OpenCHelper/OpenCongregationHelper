@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Territories\Pages;
 
 use App\Filament\Resources\Territories\TerritoryResource;
 use App\Filament\Resources\TerritoryAssignments\TerritoryAssignmentResource;
+use App\Models\Territory;
 use Filament\Resources\Pages\ManageRelatedRecords;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 
 class ManageTerritoryAssignments extends ManageRelatedRecords
@@ -33,6 +35,25 @@ class ManageTerritoryAssignments extends ManageRelatedRecords
     public function getBreadcrumb(): string
     {
         return static::getNavigationLabel();
+    }
+
+    /**
+     * Beside the users allowed to list all the assignments, the page is open to those who have (or had) the territory:
+     * they only see their own assignments in it (see `TerritoryAssignmentResource::scopeToVisibleAssignments()`).
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function canAccess(array $parameters = []): bool
+    {
+        if (parent::canAccess($parameters)) {
+            return true;
+        }
+
+        $record = $parameters['record'] ?? null;
+
+        return ($record instanceof Territory)
+            && TerritoryResource::canView($record)
+            && $record->assignments()->where('assignee_id', Auth::id())->exists();
     }
 
     public function form(Schema $schema): Schema
